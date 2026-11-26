@@ -1,0 +1,12 @@
+{
+  // Sitio estático: Astro genera todo el HTML en el build, así que no hay
+  // código de Worker. Por eso no hay campo "main": Cloudflare sirve los
+  // archivos de ./dist directamente.
+  "name": "romgeely",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "./dist",
+    // Sirve src/pages/404.astro cuando la URL no existe.
+    "not_found_handling": "404-page"
+  }
+}
