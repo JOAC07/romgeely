@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitio } from '../data/sitio';
+---
+
+<Base
+  title={`Página no encontrada — ${sitio.nombre}`}
+  description="La página que buscás no existe o cambió de dirección."
+>
+  <section class="bg-surface py-24 sm:py-32">
+    <div class="mx-auto max-w-3xl px-6 text-center sm:px-8">
+      <p class="font-mono text-body-lg text-primary/75">404</p>
+      <h1 class="mt-4 text-display-sm font-bold tracking-tight lg:text-display">
+        No encontramos esta página
+      </h1>
+      <p class="mx-auto mt-5 max-w-md text-body-lg text-primary/70">
+        Puede que haya cambiado de dirección o que el enlace esté mal escrito.
+      </p>
+
+      <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+        <a
+          href="/modelos"
+          class="inline-flex items-center justify-center rounded-full bg-accent px-7 py-3.5 text-body font-medium text-white transition-colors hover:bg-accent-ink"
+          >Ver los modelos</a
+        >
+        <a
+          href="/"
+          class="inline-flex items-center justify-center rounded-full border border-primary/20 px-7 py-3.5 text-body text-primary transition-colors hover:bg-surface-variant"
+          >Volver al inicio</a
+        >
+      </div>
+    </div>
+  </section>
+</Base>

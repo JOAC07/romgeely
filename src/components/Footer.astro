@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import Marcador from './Marcador.astro';
+import { enlaceWhatsApp, sitio } from '../data/sitio';
+
+const modelos = (await getCollection('modelos')).sort((a, b) => a.data.orden - b.data.orden);
+const anio = new Date().getFullYear();
+const whatsapp = enlaceWhatsApp(`Hola ${sitio.nombre}, quiero hacer una consulta.`);
+---
+
+<footer class="bg-surface-dark text-white">
+  <div class="mx-auto max-w-7xl px-6 py-14 sm:px-8 sm:py-16">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <p class="font-display text-title font-bold tracking-tight">{sitio.nombre}</p>
+        <p class="mt-3 text-body text-white/65">{sitio.descripcion}</p>
+        <p class="mt-5">
+          {
+            sitio.redes.length > 0 ? (
+              <span class="flex flex-wrap gap-4">
+                {sitio.redes.map((red) => (
+                  <a
+                    href={red.href}
+                    class="text-body text-white/75 underline underline-offset-4 transition-colors hover:text-white"
+                  >
+                    {red.nombre}
+                  </a>
+                ))}
+              </span>
+            ) : (
+              <Marcador texto="REDES SOCIALES" class="!text-white/50" />
+            )
+          }
+        </p>
+      </div>
+
+      <div>
+        <p class="rotulo text-white/50">Modelos</p>
+        <ul class="mt-4 space-y-3">
+          {
+            modelos.map((modelo) => (
+              <li>
+                <a
+                  href={`/modelos/${modelo.id}`}
+                  class="text-body text-white/85 transition-colors hover:text-white"
+                >
+                  {modelo.data.nombre}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <p class="rotulo text-white/50">Contacto</p>
+        <ul class="mt-4 space-y-3 text-body text-white/85">
+          <li>
+            {
+              sitio.direccion ? (
+                sitio.direccion
+              ) : (
+                <Marcador texto="DIRECCIÓN" class="!text-white/50" />
+              )
+            }
+          </li>
+          <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {
+              /* No hay teléfono fijo: se atiende por la línea de WhatsApp. */
+              sitio.telefono && (
+                <>
+                  <a href={`tel:${sitio.telefono}`} class="transition-colors hover:text-white">
+                    {sitio.telefono}
+                  </a>
+                  <span aria-hidden="true" class="text-white/60">
+                    ·
+                  </span>
+                </>
+              )
+            }
+            {
+              whatsapp ? (
+                <a href={whatsapp} class="transition-colors hover:text-white">
+                  WhatsApp {sitio.whatsappTexto}
+                </a>
+              ) : (
+                <Marcador texto="WHATSAPP" class="!text-white/50" />
+              )
+            }
+          </li>
+          <li>
+            {
+              sitio.email ? (
+                <a href={`mailto:${sitio.email}`} class="transition-colors hover:text-white">
+                  {sitio.email}
+                </a>
+              ) : (
+                <Marcador texto="EMAIL" class="!text-white/50" />
+              )
+            }
+          </li>
+          <li>
+            {
+              sitio.horarios ? (
+                sitio.horarios
+              ) : (
+                <Marcador texto="HORARIOS DE ATENCIÓN" class="!text-white/50" />
+              )
+            }
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:gap-8"
+    >
+      <p class="text-body text-white/60">© {anio} {sitio.nombre}</p>
+      <a
+        href="/privacidad"
+        class="text-body text-white/75 underline underline-offset-4 transition-colors hover:text-white"
+        >Política de privacidad</a
+      >
+    </div>
+  </div>
+</footer>

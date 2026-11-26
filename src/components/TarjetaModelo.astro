@@ -1,0 +1,135 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  modelo: CollectionEntry<'modelos'>;
+  /** En el listado de modelos la tarjeta suma un segundo botón de consulta. */
+  conConsulta?: boolean;
+}
+
+const { modelo, conConsulta = false } = Astro.props;
+const { nombre, etiqueta, versiones, destacados, motorizacion, fotos } = modelo.data;
+const href = `/modelos/${modelo.id}`;
+---
+
+<article
+  data-motorizacion={motorizacion}
+  class="group tarjeta flex flex-col gap-5 rounded-glass bg-white p-5 shadow-sm shadow-primary/5"
+>
+  <!--
+    Lugar de la foto 3/4 frontal (16:10). Con `view-transition-name` la foto
+    viaja hasta el hero de la ficha al abrir el modelo.
+  -->
+  <div
+    data-transicion
+    class="relative aspect-[16/10] overflow-hidden rounded-2xl"
+    style={`view-transition-name: foto-${modelo.id}`}
+  >
+    {
+      fotos?.tarjeta ? (
+        <img
+          src={fotos.tarjeta.src}
+          alt={fotos.tarjeta.alt}
+          width="1280"
+          height="800"
+          loading="lazy"
+          decoding="async"
+          class="tarjeta-foto absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div class="tarjeta-foto absolute inset-0 flex items-center justify-center rounded-2xl border border-dashed border-primary/15 bg-surface-variant p-4 text-center">
+          <span class="font-mono text-[0.6875rem] text-primary/75">
+            [FOTO · {nombre} · 3/4 frontal]
+          </span>
+        </div>
+      )
+    }
+  </div>
+
+  <div>
+    <p class="rotulo inline-block rounded-full bg-surface-variant px-3 py-1.5 text-primary/70">
+      {etiqueta}
+    </p>
+    <h3 class="mt-4 text-title font-bold tracking-tight text-primary">{nombre}</h3>
+    <p class="mt-1 text-body text-primary/65">{versiones}</p>
+  </div>
+
+  <dl class="flex gap-5 border-y border-primary/10 py-4">
+    {
+      destacados.map((dato) => (
+        <div class="min-w-0 flex-1">
+          <dt class="sr-only">{dato.etiqueta}</dt>
+          <dd>
+            <span class="block font-mono text-body-lg font-medium text-primary">{dato.valor}</span>
+            <span class="mt-1 block text-[0.6875rem] leading-tight text-primary/75">
+              {dato.etiqueta}
+            </span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="flex flex-wrap gap-3">
+    <a
+      href={href}
+      class="inline-flex items-center gap-2 rounded-full border border-primary/20 px-5 py-2.5 text-body text-primary transition-colors hover:bg-surface-variant"
+    >
+      Ver modelo
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        class="h-3.5 w-3.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 8h10M9 4l4 4-4 4"></path>
+      </svg>
+      <span class="sr-only">{nombre}</span>
+    </a>
+
+    {
+      conConsulta && (
+        <a
+          href={`/contacto?modelo=${modelo.id}`}
+          class="inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-body text-white transition-colors hover:bg-accent-ink"
+        >
+          Consultar
+          <span class="sr-only">por {nombre}</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  /*
+    Al pasar el mouse la tarjeta se eleva y la foto se acerca. La elevación usa
+    `transform` para no pisar el `translate` de la animación de aparición.
+  */
+  .tarjeta {
+    transition:
+      opacity var(--dur-entrada) var(--ease-premium) var(--retraso, 0ms),
+      translate var(--dur-entrada) var(--ease-premium) var(--retraso, 0ms),
+      transform 500ms var(--ease-premium),
+      box-shadow 500ms var(--ease-premium);
+  }
+
+  .tarjeta-foto {
+    transition: scale 700ms var(--ease-premium);
+  }
+
+  @media (hover: hover) {
+    .tarjeta:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 48px -20px rgb(26 34 51 / 0.22);
+    }
+
+    .tarjeta:hover .tarjeta-foto {
+      scale: 1.04;
+    }
+  }
+</style>

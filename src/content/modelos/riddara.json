@@ -1,0 +1,305 @@
+{
+  "nombre": "Riddara",
+  "etiqueta": "PICK-UP · HÍBRIDA ENCHUFABLE",
+  "versiones": "Versión AIR",
+  "motorizacion": "hibrido",
+  "destacados": [
+    {
+      "valor": "354 CV",
+      "etiqueta": "Potencia combinada"
+    },
+    {
+      "valor": "1007 km",
+      "etiqueta": "Autonomía NEDC"
+    },
+    {
+      "valor": "4WD",
+      "etiqueta": "Tracción"
+    }
+  ],
+  "orden": 3,
+  "eslogan": "Pick-up híbrida enchufable 4WD: 354 CV combinados y 1007 km de autonomía NEDC.",
+  "fotoHero": {
+    "ancho": "/hero/riddara-ancho.webp",
+    "movil": "/hero/riddara-movil.webp",
+    "alt": "Riddara gris, de frente y tres cuartos",
+    "posicion": "70% center"
+  },
+  "cifraExtra": {
+    "valor": "2500 kg",
+    "etiqueta": "Capacidad de remolque"
+  },
+  "exterior": {
+    "titulo": "Cabina doble, equipada para el trabajo",
+    "parrafos": [
+      "Faros delanteros LED —bajas, altas y giro—, luces diurnas LED, luces traseras LED, antiniebla trasera LED y luz de marcha atrás LED. El encendido de faros es automático, con apagado retardado.",
+      "Estribos y faldones laterales, ganchos exteriores y barra antivuelco, llantas de aleación con neumáticos 235/60 R18 HT y luneta trasera calefaccionada con desempañado. Se ofrece en negro, blanco y gris."
+    ]
+  },
+  "interior": {
+    "titulo": "Simple, resistente y práctico",
+    "parrafos": [
+      "Interior negro con tablero rígido y tapizado de tela. El asiento del conductor tiene ajuste manual de 6 vías y el del acompañante, de 4. Cinco apoyacabezas regulables en altura y apoyabrazos central trasero con dos posavasos.",
+      "Climatización eléctrica de una zona, con encendido remoto desde la llave. Levantavidrios eléctricos one-touch con antipinzamiento en las cuatro puertas."
+    ],
+    "indicadores": [
+      {
+        "valor": "875 kg",
+        "etiqueta": "Capacidad máxima de carga"
+      },
+      {
+        "valor": "2500 kg",
+        "etiqueta": "Capacidad de remolque"
+      },
+      {
+        "valor": "219 mm",
+        "etiqueta": "Despeje al suelo"
+      },
+      {
+        "valor": "82 km",
+        "etiqueta": "Autonomía eléctrica NEDC"
+      }
+    ]
+  },
+  "tecnologia": [
+    {
+      "titulo": "Multimedia",
+      "descripcion": "Pantalla MP5 integrada de 8 pulgadas y display de segmentos completos en el instrumental."
+    },
+    {
+      "titulo": "Conectividad",
+      "descripcion": "Apple CarPlay y CarBitLink, WiFi, telefonía y audio por Bluetooth, radio y cuatro parlantes."
+    },
+    {
+      "titulo": "Acceso y arranque",
+      "descripcion": "Arranque por botón, acceso sin llave del lado del conductor y dos llaves inteligentes."
+    },
+    {
+      "titulo": "Climatización remota",
+      "descripcion": "Encendido remoto del climatizador desde la llave, para subir con la cabina a temperatura."
+    }
+  ],
+  "seguridad": [
+    {
+      "titulo": "Frenos y estabilidad",
+      "items": [
+        "Control electrónico de estabilidad ESC",
+        "Sistema integrado de frenos one-box",
+        "Control de tracción TCS",
+        "Asistente de arranque en pendiente HHC",
+        "Control de descenso HDC",
+        "Auto Hold",
+        "Monitoreo de presión de neumáticos TPMS"
+      ]
+    },
+    {
+      "titulo": "Protección de los ocupantes",
+      "items": [
+        "2 airbags frontales",
+        "Cinturones delanteros con pretensor y limitador de carga",
+        "Recordatorio de cinturón para conductor y acompañante"
+      ]
+    },
+    {
+      "titulo": "Maniobra y estacionamiento",
+      "items": [
+        "Sensores de estacionamiento traseros",
+        "Cámara trasera de estacionamiento",
+        "Control de velocidad crucero y limitador activo LIM",
+        "Alerta de exceso de velocidad"
+      ]
+    }
+  ],
+  "performance": [
+    {
+      "titulo": "Motorización y prestaciones",
+      "filas": [
+        {
+          "etiqueta": "Tracción",
+          "valor": "4WD"
+        },
+        {
+          "etiqueta": "Motor térmico",
+          "valor": "1.5T específico para sistema híbrido"
+        },
+        {
+          "etiqueta": "Potencia del motor térmico",
+          "valor": "115 kW / 156 CV"
+        },
+        {
+          "etiqueta": "Torque del motor térmico",
+          "valor": "252 N·m"
+        },
+        {
+          "etiqueta": "Potencia combinada",
+          "valor": "260 kW / 354 CV"
+        },
+        {
+          "etiqueta": "Torque combinado",
+          "valor": "914 N·m"
+        },
+        {
+          "etiqueta": "Aceleración 0–100 km/h",
+          "valor": "6,3 s"
+        },
+        {
+          "etiqueta": "Velocidad máxima",
+          "valor": "180 km/h"
+        },
+        {
+          "etiqueta": "Transmisión",
+          "valor": "DHT eléctrica de frecuencia variable, 3 velocidades"
+        }
+      ]
+    },
+    {
+      "titulo": "Sistema híbrido y carga",
+      "filas": [
+        {
+          "etiqueta": "Tipo de batería",
+          "valor": "LFP"
+        },
+        {
+          "etiqueta": "Capacidad de la batería",
+          "valor": "19,09 kWh"
+        },
+        {
+          "etiqueta": "Autonomía eléctrica NEDC",
+          "valor": "82 km"
+        },
+        {
+          "etiqueta": "Autonomía combinada NEDC",
+          "valor": "1007 km"
+        },
+        {
+          "etiqueta": "Consumo combinado NEDC",
+          "valor": "6,7 L/100 km"
+        },
+        {
+          "etiqueta": "Conector de carga",
+          "valor": "CCS2"
+        },
+        {
+          "etiqueta": "Potencia máxima de carga AC",
+          "valor": "6,6 kW (220 V)"
+        },
+        {
+          "etiqueta": "Tiempo de carga AC (20–100 %)",
+          "valor": "2,3 h"
+        }
+      ]
+    },
+    {
+      "titulo": "Carrocería y chasis",
+      "filas": [
+        {
+          "etiqueta": "Estructura",
+          "valor": "Monocasco"
+        },
+        {
+          "etiqueta": "Tipo de carrocería",
+          "valor": "Cabina doble"
+        },
+        {
+          "etiqueta": "Suspensión delantera",
+          "valor": "Independiente MacPherson"
+        },
+        {
+          "etiqueta": "Suspensión trasera",
+          "valor": "Independiente multibrazo"
+        },
+        {
+          "etiqueta": "Dirección",
+          "valor": "Asistida eléctrica EPS"
+        },
+        {
+          "etiqueta": "Neumáticos",
+          "valor": "235/60 R18 HT"
+        }
+      ]
+    },
+    {
+      "titulo": "Dimensiones y capacidades",
+      "filas": [
+        {
+          "etiqueta": "Largo × ancho × alto",
+          "valor": "5260 × 1900 × 1880 mm"
+        },
+        {
+          "etiqueta": "Caja de carga",
+          "valor": "1525 × 1450 × 540 mm"
+        },
+        {
+          "etiqueta": "Distancia entre ejes",
+          "valor": "3120 mm"
+        },
+        {
+          "etiqueta": "Tanque de combustible",
+          "valor": "60 L"
+        },
+        {
+          "etiqueta": "Capacidad máxima de carga",
+          "valor": "875 kg"
+        },
+        {
+          "etiqueta": "Capacidad de remolque",
+          "valor": "2500 kg"
+        },
+        {
+          "etiqueta": "Distancia libre al suelo sin carga",
+          "valor": "219 mm"
+        },
+        {
+          "etiqueta": "Capacidad máxima de ascenso sin carga",
+          "valor": "100 %"
+        }
+      ]
+    }
+  ],
+  "fichaPdf": "/fichas/riddara.pdf",
+  "colores": [
+    {
+      "nombre": "Negro"
+    },
+    {
+      "nombre": "Blanco"
+    },
+    {
+      "nombre": "Gris"
+    }
+  ],
+  "fotos": {
+    "tarjeta": {
+      "src": "/modelos/riddara/tarjeta.webp",
+      "alt": "Riddara gris, de frente, en un camino de tierra"
+    },
+    "hero": [
+      {
+        "src": "/modelos/riddara/hero-frente.webp",
+        "alt": "Riddara gris, de frente, en un camino de tierra"
+      },
+      {
+        "src": "/modelos/riddara/hero-caja.webp",
+        "alt": "Riddara blanca cargando cajas en un depósito"
+      },
+      {
+        "src": "/modelos/riddara/hero-tablero.webp",
+        "alt": "Tablero de la Riddara"
+      }
+    ],
+    "exterior": [
+      {
+        "src": "/modelos/riddara/exterior-1.webp",
+        "alt": "Frente de la Riddara en un camino de tierra"
+      },
+      {
+        "src": "/modelos/riddara/exterior-2.webp",
+        "alt": "Riddara blanca con la caja de carga abierta"
+      }
+    ],
+    "interior": {
+      "src": "/modelos/riddara/interior.webp",
+      "alt": "Tablero y asientos delanteros de la Riddara"
+    }
+  }
+}

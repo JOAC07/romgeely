@@ -1,0 +1,16 @@
+---
+/**
+ * Marcador de dato pendiente. Hace visible lo que falta confirmar, en lugar
+ * de inventarlo. Se reemplaza al completar el dato en `src/data/sitio.ts`.
+ */
+interface Props {
+  texto: string;
+  class?: string;
+}
+
+const { texto, class: clase = '' } = Astro.props;
+---
+
+<span class={`font-mono text-[0.6875rem] tracking-tight text-primary/75 ${clase}`}>
+  [{texto}]
+</span>

@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TarjetaModelo from '../../components/TarjetaModelo.astro';
+import { sitio } from '../../data/sitio';
+
+const modelos = (await getCollection('modelos')).sort((a, b) => a.data.orden - b.data.orden);
+
+/** El filtro solo ofrece las motorizaciones que realmente hay en el catálogo. */
+const etiquetasMotorizacion = {
+  nafta: 'Nafta',
+  electrico: 'Eléctrico',
+  hibrido: 'Híbrido',
+} as const;
+
+const motorizaciones = (Object.keys(etiquetasMotorizacion) as (keyof typeof etiquetasMotorizacion)[])
+  .filter((clave) => modelos.some((modelo) => modelo.data.motorizacion === clave))
+  .map((clave) => ({ clave, etiqueta: etiquetasMotorizacion[clave] }));
+
+const titulo = `Modelos Geely en ${sitio.ciudad}, ${sitio.zona} — ${sitio.nombre}`;
+const descripcion =
+  'Geely ICON, Geely EX5 y Riddara. Compará motorización, potencia y autonomía, y consultá por el modelo que te interesa.';
+---
+
+<Base title={titulo} description={descripcion}>
+  <section class="bg-surface py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <p class="rotulo text-primary/75">Modelos</p>
+      <h1 class="mt-3 max-w-3xl text-display-sm font-bold tracking-tight lg:text-display">
+        Los Geely que tenemos en {sitio.ciudad}
+      </h1>
+      <p class="mt-5 max-w-xl text-body-lg text-primary/70">
+        Tres modelos: un SUV naftero, un SUV 100% eléctrico y una pick-up híbrida enchufable.
+        Mirá las cifras, elegí el tuyo y coordinamos una prueba de manejo.
+      </p>
+
+      <!--
+        Filtro por motorización, sin JavaScript: radios nativos y `:has()`.
+        Funciona con teclado y no retrasa la carga de la página.
+      -->
+      <div class="listado mt-12">
+        <fieldset class="border-0 p-0">
+          <legend class="rotulo mb-3 text-primary/75">Filtrar por motorización</legend>
+          <div class="flex flex-wrap gap-2.5">
+            <label class="pildora">
+              <input type="radio" name="motorizacion" id="f-todos" checked class="sr-only" />
+              Todos
+            </label>
+            {
+              motorizaciones.map((item) => (
+                <label class="pildora">
+                  <input
+                    type="radio"
+                    name="motorizacion"
+                    id={`f-${item.clave}`}
+                    value={item.clave}
+                    class="sr-only"
+                  />
+                  {item.etiqueta}
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {modelos.map((modelo) => <TarjetaModelo modelo={modelo} conConsulta />)}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* CSS plano: las variables vienen del `@theme` de global.css. */
+  .pildora {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+    padding: 0.625rem 1.25rem;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: color-mix(in oklab, var(--color-primary) 80%, transparent);
+    transition:
+      background-color 150ms,
+      color 150ms,
+      border-color 150ms;
+  }
+
+  .pildora:hover {
+    background-color: var(--color-surface-variant);
+  }
+
+  .pildora:has(input:checked) {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: #fff;
+  }
+
+  .pildora:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+
+  /*
+    Oculta las tarjetas que no son de la motorización elegida.
+    `:global` porque el `<article>` lo genera el componente TarjetaModelo.
+  */
+  .listado:has(#f-nafta:checked)
+    :global(article[data-motorizacion]:not([data-motorizacion='nafta'])),
+  .listado:has(#f-electrico:checked)
+    :global(article[data-motorizacion]:not([data-motorizacion='electrico'])),
+  .listado:has(#f-hibrido:checked)
+    :global(article[data-motorizacion]:not([data-motorizacion='hibrido'])) {
+    display: none;
+  }
+
+  /* Al cambiar el filtro, las tarjetas que vuelven a aparecer entran con fundido. */
+  @starting-style {
+    .listado :global(article[data-motorizacion][data-revelado]) {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { sitio } from '../data/sitio';
+
+/**
+ * Ubicación del local: foto del frente, dirección y enlace "Cómo llegar".
+ * Reemplaza al mapa embebido, que cargaría cookies de Google (la política de
+ * privacidad dice que el sitio no usa cookies). El enlace abre Google Maps en
+ * otra pestaña.
+ */
+const { fotoLocal, direccion, comoLlegar } = sitio;
+---
+
+<div class="relative aspect-[4/3] overflow-hidden rounded-glass bg-primary">
+  <img
+    src={fotoLocal.src}
+    alt={fotoLocal.alt}
+    width="1600"
+    height="1200"
+    loading="lazy"
+    decoding="async"
+    class="absolute inset-0 h-full w-full object-cover"
+  />
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/30 to-transparent"
+  >
+  </div>
+  <div class="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-7">
+    <div>
+      <p class="rotulo text-white/80">Dónde estamos</p>
+      <p class="mt-1.5 text-title font-bold tracking-tight text-white">{direccion}</p>
+    </div>
+    <a
+      href={comoLlegar}
+      target="_blank"
+      rel="noopener"
+      class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-body font-medium text-primary hover:bg-surface"
+    >
+      Cómo llegar
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        class="h-3.5 w-3.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 8h10M9 4l4 4-4 4"></path>
+      </svg>
+      <span class="sr-only">(abre Google Maps en otra pestaña)</span>
+    </a>
+  </div>
+</div>

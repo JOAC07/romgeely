@@ -1,0 +1,374 @@
+{
+  "nombre": "Geely EX5",
+  "etiqueta": "SUV · 100% ELÉCTRICO",
+  "versiones": "Versión PRO",
+  "motorizacion": "electrico",
+  "destacados": [
+    {
+      "valor": "214 HP",
+      "etiqueta": "Potencia"
+    },
+    {
+      "valor": "430 km",
+      "etiqueta": "Autonomía WLTP"
+    },
+    {
+      "valor": "6,9 s",
+      "etiqueta": "0–100 km/h"
+    }
+  ],
+  "orden": 2,
+  "eslogan": "SUV 100% eléctrico: 430 km de autonomía WLTP y 0 a 100 en 6,9 segundos.",
+  "fotoHero": {
+    "ancho": "/hero/ex5-oficial-ancho.webp",
+    "movil": "/hero/ex5-oficial-movil.webp",
+    "alt": "Geely EX5 plateado, de frente y tres cuartos, en una calle comercial",
+    "posicion": "62% center"
+  },
+  "cifraExtra": {
+    "valor": "60,22 kWh",
+    "etiqueta": "Capacidad de batería"
+  },
+  "exterior": {
+    "titulo": "Todo LED y manijas retráctiles",
+    "parrafos": [
+      "Faros LED automáticos, luces diurnas LED, luces de giro LED y luces traseras LED, con función Follow Me Home. La entrada de aire activa AGS se abre y se cierra según lo que necesite la refrigeración.",
+      "Manijas automáticas retráctiles, llantas de aleación R18 con neumático Giti y espejos laterales calefactados, con plegado eléctrico y automático."
+    ]
+  },
+  "interior": {
+    "titulo": "Asientos ventilados y aire filtrado",
+    "parrafos": [
+      "Panel de instrumentos cubierto de cuero sintético y volante multifunción con superficie de microfibra, ajuste manual en 4 posiciones y función antibacteriana. El asiento del conductor es eléctrico de 6 posiciones y el respaldo se reclina hasta quedar plano.",
+      "Asientos delanteros ventilados, traseros abatibles con respaldo en 2 posiciones y reposabrazos central con reposacabezas. Climatizador automático con salidas para las plazas traseras y filtro de cabina antiviral N95. Los cuatro vidrios son eléctricos con función one touch."
+    ],
+    "indicadores": [
+      {
+        "valor": "5",
+        "etiqueta": "Asientos"
+      },
+      {
+        "valor": "461 / 1877 L",
+        "etiqueta": "Capacidad del baúl"
+      },
+      {
+        "valor": "15,4\"",
+        "etiqueta": "Pantalla central"
+      },
+      {
+        "valor": "10,2\"",
+        "etiqueta": "Instrumental"
+      }
+    ]
+  },
+  "tecnologia": [
+    {
+      "titulo": "Cockpit FLYME AUTO",
+      "descripcion": "Sistema de infoentretenimiento FLYME AUTO sobre chip de cabina de alto rendimiento, con actualización remota del vehículo (OTA)."
+    },
+    {
+      "titulo": "Pantallas",
+      "descripcion": "Táctil HD de 15,4 pulgadas y cuadro de instrumentos LCD de 10,2 pulgadas."
+    },
+    {
+      "titulo": "Voz y conectividad",
+      "descripcion": "Control de voz de doble zona, navegación GPS con 4G, WiFi, Bluetooth y tienda de aplicaciones Geely."
+    },
+    {
+      "titulo": "Audio y carga",
+      "descripcion": "Sistema de sonido de 6 altavoces con audio premium FLYME SOUND y cargador inalámbrico."
+    }
+  ],
+  "seguridad": [
+    {
+      "titulo": "Protección de los ocupantes",
+      "items": [
+        "Carrocería con deformación programada",
+        "2 airbags frontales y 2 laterales",
+        "2 airbags de cortina para plazas traseras",
+        "Cinturones delanteros con pretensores y limitadores de fuerza",
+        "Recordatorio de cinturón, delantero y trasero",
+        "Anclajes ISO-FIX en asientos traseros"
+      ]
+    },
+    {
+      "titulo": "Frenos y estabilidad",
+      "items": [
+        "Control electrónico de estabilidad y control de tracción Geely",
+        "Frenos antibloqueo con distribución electrónica de la fuerza de frenado",
+        "Sistema de asistencia de frenado",
+        "Antivuelco electrónico",
+        "Asistencia de arranque y descenso en pendiente",
+        "Frenado multicolisión PIB",
+        "Monitoreo de presión de neumáticos con pantalla digital"
+      ]
+    },
+    {
+      "titulo": "Maniobra y antirrobo",
+      "items": [
+        "Imagen panorámica 360° con capó transparente",
+        "Alerta de baja velocidad eléctrica",
+        "Cierre automático de puertas en movimiento",
+        "Sistema electrónico antirrobo y alarma",
+        "Sistema de grabación de eventos",
+        "Desconexión de energía en caso de colisión"
+      ]
+    }
+  ],
+  "performance": [
+    {
+      "titulo": "Motor y propulsión",
+      "filas": [
+        {
+          "etiqueta": "Tipo de motor",
+          "valor": "Síncrono de imanes permanentes"
+        },
+        {
+          "etiqueta": "Propulsión",
+          "valor": "Unidad eléctrica 11 en 1"
+        },
+        {
+          "etiqueta": "Potencia",
+          "valor": "214 HP / 160 kW"
+        },
+        {
+          "etiqueta": "Torque",
+          "valor": "320 N·m"
+        },
+        {
+          "etiqueta": "Tracción",
+          "valor": "Delantera"
+        },
+        {
+          "etiqueta": "Velocidad máxima",
+          "valor": "175 km/h"
+        },
+        {
+          "etiqueta": "Aceleración 0–100 km/h",
+          "valor": "6,9 s"
+        },
+        {
+          "etiqueta": "Modos de manejo",
+          "valor": "Eco / Normal / Sport"
+        }
+      ]
+    },
+    {
+      "titulo": "Batería y autonomía",
+      "filas": [
+        {
+          "etiqueta": "Tipo de batería",
+          "valor": "Fosfato de hierro y litio"
+        },
+        {
+          "etiqueta": "Capacidad",
+          "valor": "60,22 kWh"
+        },
+        {
+          "etiqueta": "Autonomía WLTP",
+          "valor": "430 km"
+        },
+        {
+          "etiqueta": "Consumo WLTP",
+          "valor": "15,8 kWh/100 km"
+        },
+        {
+          "etiqueta": "Autonomía NEDC",
+          "valor": "495 km"
+        },
+        {
+          "etiqueta": "Consumo NEDC",
+          "valor": "13,9 kWh/100 km"
+        },
+        {
+          "etiqueta": "Carga en corriente alterna (10–100 %)",
+          "valor": "6,1 h"
+        },
+        {
+          "etiqueta": "Carga en corriente continua (30–80 %)",
+          "valor": "20 min"
+        }
+      ]
+    },
+    {
+      "titulo": "Chasis",
+      "filas": [
+        {
+          "etiqueta": "Suspensión",
+          "valor": "Delantera McPherson / trasera multi-link"
+        },
+        {
+          "etiqueta": "Dirección",
+          "valor": "Asistida eléctrica delantera"
+        },
+        {
+          "etiqueta": "Frenos",
+          "valor": "Delanteros ventilados / traseros sólidos"
+        },
+        {
+          "etiqueta": "Freno de estacionamiento",
+          "valor": "Electrónico con Auto Hold"
+        },
+        {
+          "etiqueta": "Recuperación de energía",
+          "valor": "Ajustable, por frenado"
+        }
+      ]
+    },
+    {
+      "titulo": "Dimensiones y capacidades",
+      "filas": [
+        {
+          "etiqueta": "Largo × ancho × alto",
+          "valor": "4615 × 1901 × 1670 mm"
+        },
+        {
+          "etiqueta": "Distancia entre ejes",
+          "valor": "2750 mm"
+        },
+        {
+          "etiqueta": "Distancia mínima al suelo",
+          "valor": "173 / 145 mm (sin carga / con carga)"
+        },
+        {
+          "etiqueta": "Asientos",
+          "valor": "5"
+        },
+        {
+          "etiqueta": "Capacidad del maletero",
+          "valor": "461 L / 1877 L"
+        },
+        {
+          "etiqueta": "Peso en vacío",
+          "valor": "1715 kg"
+        }
+      ]
+    }
+  ],
+  "fichaPdf": "/fichas/geely-ex5.pdf",
+  "colores": [
+    {
+      "nombre": "Blanco",
+      "hex": "#E6E7E9"
+    },
+    {
+      "nombre": "Gris",
+      "hex": "#7E8A96"
+    },
+    {
+      "nombre": "Negro",
+      "hex": "#1C1D21"
+    }
+  ],
+  "fotos": {
+    "tarjeta": {
+      "src": "/modelos/geely-ex5/tarjeta.webp",
+      "alt": "Geely EX5 plateado, de frente y tres cuartos, frente a una casa"
+    },
+    "hero": [
+      {
+        "src": "/modelos/geely-ex5/hero-frente.webp",
+        "alt": "Geely EX5 plateado, de frente y tres cuartos, en una calle comercial"
+      },
+      {
+        "src": "/modelos/geely-ex5/hero-trasera.webp",
+        "alt": "Geely EX5 plateado, de atrás, en una ruta entre árboles"
+      },
+      {
+        "src": "/modelos/geely-ex5/hero-perfil.webp",
+        "alt": "Geely EX5 blanco, de perfil"
+      },
+      {
+        "src": "/modelos/geely-ex5/hero-tablero.webp",
+        "alt": "Tablero del Geely EX5 con pantalla central y luz ambiental"
+      },
+      {
+        "src": "/modelos/geely-ex5/hero-cabina.webp",
+        "alt": "Geely EX5 visto desde arriba, con la cabina a la vista"
+      }
+    ],
+    "exterior": [
+      {
+        "src": "/modelos/geely-ex5/exterior-1.webp",
+        "alt": "Frente del Geely EX5 con faros LED, en una ruta junto al agua"
+      },
+      {
+        "src": "/modelos/geely-ex5/exterior-2.webp",
+        "alt": "Lateral trasero del Geely EX5 en la ciudad"
+      }
+    ],
+    "interior": {
+      "src": "/modelos/geely-ex5/interior.webp",
+      "alt": "Asientos delanteros y tablero del Geely EX5, con la puerta abierta"
+    },
+    "tecnologia": [
+      {
+        "src": "/modelos/geely-ex5/tec-cockpit.webp",
+        "alt": "Cockpit del Geely EX5 con pantalla central"
+      },
+      {
+        "src": "/modelos/geely-ex5/tec-pantallas.webp",
+        "alt": "Pantalla táctil central y cuadro de instrumentos del Geely EX5"
+      },
+      {
+        "src": "/modelos/geely-ex5/tec-voz.webp",
+        "alt": "Volante y pantalla central del Geely EX5"
+      },
+      {
+        "src": "/modelos/geely-ex5/tec-audio.webp",
+        "alt": "Consola central del Geely EX5 con cargador inalámbrico"
+      }
+    ],
+    "galeria": [
+      {
+        "src": "/modelos/geely-ex5/local-1.webp",
+        "alt": "Geely EX5 blanco en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-2.webp",
+        "alt": "Geely EX5 negro en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-3.webp",
+        "alt": "Geely EX5 gris de frente en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-4.webp",
+        "alt": "Geely EX5 blanco de atrás en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-5.webp",
+        "alt": "Geely EX5 gris de atrás en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-6.webp",
+        "alt": "Geely EX5 negro de atrás en el local"
+      },
+      {
+        "src": "/modelos/geely-ex5/local-7.webp",
+        "alt": "Tablero del Geely EX5 en el local"
+      }
+    ]
+  },
+  "visor360": {
+    "base": "ex5",
+    "cuadros": 24,
+    "colores": [
+      {
+        "clave": "blanco",
+        "nombre": "Blanco",
+        "hex": "#E6E7E9"
+      },
+      {
+        "clave": "gris",
+        "nombre": "Gris",
+        "hex": "#7E8A96"
+      },
+      {
+        "clave": "negro",
+        "nombre": "Negro",
+        "hex": "#1C1D21"
+      }
+    ]
+  }
+}

@@ -1,0 +1,792 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BarraSecciones from '../../components/BarraSecciones.astro';
+import BloquePendiente from '../../components/BloquePendiente.astro';
+import FormularioConsulta from '../../components/FormularioConsulta.tsx';
+import GaleriaFotos, { type Foto } from '../../components/GaleriaFotos.tsx';
+import Visor360 from '../../components/Visor360.tsx';
+import Marcador from '../../components/Marcador.astro';
+import { sitio } from '../../data/sitio';
+
+export async function getStaticPaths() {
+  const modelos = await getCollection('modelos');
+  return modelos.map((modelo) => ({
+    params: { modelo: modelo.id },
+    props: { modelo },
+  }));
+}
+
+interface Props {
+  modelo: CollectionEntry<'modelos'>;
+}
+
+const { modelo } = Astro.props;
+const datos = modelo.data;
+
+const todos = (await getCollection('modelos')).sort((a, b) => a.data.orden - b.data.orden);
+const otros = todos.filter((item) => item.id !== modelo.id);
+
+/** Las seis tomas del hero, según la estructura aprobada. */
+const tomasHero = [
+  '3/4 frontal',
+  '3/4 trasero',
+  'perfil',
+  'interior / tablero',
+  'detalle de ópticas',
+  datos.motorizacion === 'hibrido' ? 'caja de carga' : 'baúl',
+];
+
+/*
+  Con fotos cargadas, el hero y la galería muestran solo esas: un marcador
+  entre fotos reales se ve como un error. Sin fotos, quedan los marcadores.
+*/
+const fotosHero: Foto[] = datos.fotos?.hero
+  ? datos.fotos.hero.map((item) => ({ ...item, marcador: item.src }))
+  : tomasHero.map((toma) => ({
+      alt: `${datos.nombre}, ${toma}`,
+      marcador: `FOTO · ${datos.nombre} · ${toma} · 16:9 · 2400×1350`,
+    }));
+
+const fotosGaleria: Foto[] = datos.fotos?.galeria
+  ? datos.fotos.galeria.map((item) => ({ ...item, marcador: item.src }))
+  : Array.from({ length: datos.fotosGaleria ?? 4 }, (_, indice) => ({
+      alt: `${datos.nombre} en el local, foto ${indice + 1}`,
+      marcador: `FOTO ${indice + 1} · ${datos.nombre} en el local`,
+    }));
+
+/*
+  Diseño nuevo de la ficha, que sigue la disposición del sitio oficial de
+  Geely Argentina: barra de secciones, títulos centrados, cifras en grilla
+  2×2 junto a una foto y tecnología en filas alternadas. Por ahora solo en el
+  ICON, que es el único con las fotos necesarias. Para extenderlo a otro
+  modelo, agregá su id a esta lista.
+*/
+const CON_DISENO_NUEVO = ['geely-icon', 'geely-ex5'];
+const nuevo = CON_DISENO_NUEVO.includes(modelo.id);
+
+/* Foto vertical del hero en celular; sin ella, el carrusel se muestra también ahí. */
+const heroMovil = nuevo ? datos.fotoHero?.movil : undefined;
+
+const secciones = [
+  { id: 'highlights', nombre: 'Lo mejor' },
+  { id: 'exterior', nombre: 'Exterior' },
+  { id: 'interior', nombre: 'Interior' },
+  { id: 'tecnologia', nombre: 'Tecnología' },
+  { id: 'seguridad', nombre: 'Seguridad' },
+  { id: 'performance', nombre: 'Ficha técnica' },
+  { id: 'agencia', nombre: 'En la agencia' },
+  { id: 'equipamiento', nombre: 'Versiones' },
+  { id: 'consulta', nombre: 'Consultar' },
+];
+
+const cifras = [...datos.destacados, ...(datos.cifraExtra ? [datos.cifraExtra] : [])];
+
+const titulo = `${datos.nombre} en ${sitio.ciudad}, ${sitio.zona} — ${sitio.nombre}`;
+const descripcion = `${datos.nombre}: ${datos.destacados
+  .map((dato) => `${dato.valor} de ${dato.etiqueta.toLowerCase()}`)
+  .join(', ')}. Conocelo y pedí tu prueba de manejo en ${sitio.nombre}, ${sitio.ciudad}.`;
+---
+
+<Base title={titulo} description={descripcion} espacioSuperior={false}>
+  <!-- 1. Hero -->
+  {
+    /*
+      Diseño nuevo: la foto ocupa todo el bloque y el texto va encima, abajo a
+      la izquierda, como en el sitio oficial. El carrusel queda de fondo y sus
+      controles, sobre la foto. El velo oscuro es lo que hace que el texto se
+      lea sea cual sea la foto.
+    */
+    nuevo ? (
+      <section class="relative isolate flex min-h-[38rem] flex-col overflow-hidden bg-primary lg:min-h-[44rem]">
+        {/*
+          En celular el bloque es más alto que ancho y las fotos del carrusel
+          son apaisadas: recortarlas a esta altura deja ver solo una parte del
+          vehículo. Por eso en celular va la foto vertical, ya encuadrada, y el
+          carrusel queda para escritorio.
+        */}
+        {heroMovil && (
+          <img
+            src={heroMovil}
+            alt={datos.fotoHero?.alt ?? `${datos.nombre} de frente`}
+            fetchpriority="high"
+            decoding="async"
+            class="absolute inset-0 -z-20 h-full w-full object-cover lg:hidden"
+            style={`object-position: ${datos.fotoHero?.posicion ?? 'center'}`}
+          />
+        )}
+        <div class={`absolute inset-0 -z-20 ${heroMovil ? 'max-lg:hidden' : ''}`}>
+          <GaleriaFotos
+            client:load
+            fotos={fotosHero}
+            etiqueta={`Fotos del ${datos.nombre}`}
+            alto="completo"
+            tono="oscuro"
+            nombreTransicion={`foto-${modelo.id}`}
+          />
+        </div>
+
+        {/* En escritorio, el velo de dos degradados, como en el inicio. */}
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 -z-10 max-lg:hidden"
+          style="background-image: linear-gradient(to right, rgba(17,21,31,0.88) 0%, rgba(17,21,31,0.7) 38%, rgba(17,21,31,0.28) 70%, rgba(17,21,31,0.1) 100%), linear-gradient(to top, rgba(17,21,31,0.9) 0%, rgba(17,21,31,0.2) 42%, rgba(17,21,31,0.45) 100%);"
+        >
+        </div>
+
+        {/*
+          En celular, el sombreado de la esquina de arriba a la izquierda y un
+          degradado al pie: dejan el vehículo a la vista y sostienen el texto.
+        */}
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 -z-10 lg:hidden"
+          style="background-image: radial-gradient(125% 75% at 0% 0%, rgba(17,21,31,0.92) 0%, rgba(17,21,31,0.72) 32%, rgba(17,21,31,0.28) 58%, transparent 78%), linear-gradient(to top, rgba(17,21,31,0.9) 0%, rgba(17,21,31,0.6) 24%, rgba(17,21,31,0.15) 48%, transparent 68%);"
+        >
+        </div>
+
+        <div
+          class="pointer-events-none relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-8 px-6 pb-10 pt-24 sm:px-8 lg:justify-end lg:pb-28 lg:pt-40"
+        >
+          <div class="pointer-events-auto max-w-xl">
+            <p class="rotulo bloque-entra inline-block bg-accent px-3 py-1 text-white">
+              {datos.etiqueta}
+            </p>
+            <h1 class="mt-5 text-display-sm font-bold tracking-tight text-white lg:text-display">
+              {datos.nombre}
+            </h1>
+            <p class="bloque-entra mt-3 text-body-lg text-white/80">{datos.versiones}</p>
+            <p class="bloque-entra mt-5 max-w-md text-body-lg text-white/80">
+              {datos.eslogan ? datos.eslogan : <Marcador texto="ESLOGAN DEL MODELO" class="!text-white/70" />}
+            </p>
+          </div>
+
+          {/*
+            En celular los botones quedan abajo, el texto arriba y los dos
+            botones en una sola fila, como en el inicio, para tapar lo menos
+            posible el vehículo. En escritorio van juntos y a su ancho.
+          */}
+          <div
+            class="bloque-entra pointer-events-auto grid max-w-xl grid-cols-2 gap-3 sm:flex sm:flex-row sm:gap-4"
+          >
+              <a
+                href="#consulta"
+                class="flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-3 py-3.5 text-sm font-medium text-white transition-colors hover:bg-accent/90 sm:px-7 sm:text-body"
+              >
+                Agendar test drive
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  class="h-3.5 w-3.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4"></path>
+                </svg>
+              </a>
+              <a
+                href="#consulta"
+                class="flex items-center justify-center whitespace-nowrap rounded-full border border-white/40 bg-primary/55 px-3 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-primary/75 sm:px-7 sm:text-body"
+                >Consultar</a
+              >
+          </div>
+        </div>
+      </section>
+    ) : (
+  <section class="relative overflow-hidden bg-primary">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background-image: radial-gradient(120% 85% at 82% 118%, rgba(216,184,190,0.5), transparent 62%), radial-gradient(105% 75% at 22% 112%, rgba(91,118,168,0.45), transparent 62%);"
+    >
+    </div>
+
+    <div
+      class="relative mx-auto grid max-w-7xl gap-12 px-6 pb-20 pt-32 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pb-24 lg:pt-40"
+    >
+      <div>
+        <p class="rotulo text-white/70">{datos.etiqueta}</p>
+        <h1 class="mt-4 text-display-sm font-bold tracking-tight text-white lg:text-display">
+          {datos.nombre}
+        </h1>
+        <p class="mt-3 text-body-lg text-white/75">{datos.versiones}</p>
+        <p class="mt-5 max-w-md text-body-lg text-white/75">
+          {datos.eslogan ? datos.eslogan : <Marcador texto="ESLOGAN DEL MODELO" class="!text-white/70" />}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row-reverse sm:justify-end sm:gap-4">
+          <a
+            href="#consulta"
+            class="flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-body font-medium text-white transition-colors hover:bg-accent/90"
+          >
+            Agendar test drive
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4"></path>
+            </svg>
+          </a>
+          <a
+            href="#consulta"
+            class="flex items-center justify-center rounded-full border border-white/35 px-7 py-3.5 text-body font-medium text-white transition-colors hover:bg-white/10"
+            >Consultar</a
+          >
+        </div>
+      </div>
+
+      <GaleriaFotos
+        client:load
+        fotos={fotosHero}
+        etiqueta={`Fotos del ${datos.nombre}`}
+        alto="hero"
+        tono="oscuro"
+        nombreTransicion={`foto-${modelo.id}`}
+      />
+    </div>
+  </section>
+    )
+  }
+
+  {nuevo && <BarraSecciones secciones={secciones} />}
+
+  <!-- 2. Lo mejor del modelo -->
+  <section id="highlights" class="scroll-mt-36 bg-surface py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class="rotulo text-primary/75">Lo mejor del modelo</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Las cifras que importan
+        </h2>
+      </div>
+
+      {/* Con el diseño nuevo, las cifras van en una grilla 2×2 y la foto al lado. */}
+      <div class={nuevo ? 'mt-12 grid items-stretch gap-5 lg:grid-cols-2' : ''}>
+        <dl
+          class={
+            nuevo
+              ? 'grid gap-5 sm:grid-cols-2'
+              : 'mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4'
+          }
+        >
+          {cifras.map((cifra) => (
+            <div class="rounded-glass bg-white p-6 shadow-sm shadow-primary/5">
+              <dd class="font-mono text-headline-sm font-medium text-primary">{cifra.valor}</dd>
+              <dt class="mt-2 text-body text-primary/75">{cifra.etiqueta}</dt>
+            </div>
+          ))}
+          {cifras.length < 4 && (
+            <div class="flex items-center rounded-glass border border-dashed border-primary/20 bg-surface-variant/60 p-6">
+              <Marcador texto="CUARTA CIFRA · según ficha técnica" />
+            </div>
+          )}
+        </dl>
+
+        {nuevo && datos.fotos?.hero?.[0] && (
+          <div class="relative aspect-video overflow-hidden rounded-glass lg:aspect-auto lg:min-h-72">
+            <img
+              src={datos.fotos.hero[0].src}
+              alt={datos.fotos.hero[0].alt}
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+
+      {
+        datos.visor360 && (
+          <div class={nuevo ? 'mt-16' : 'mt-12'}>
+            <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+              <h3 class="text-title font-bold tracking-tight">Mirálo por todos lados</h3>
+              <p class={nuevo ? 'mt-2 text-body text-primary/75' : 'mt-2 max-w-xl text-body text-primary/75'}>
+                Arrastrá para girar el {datos.nombre} y elegí el color.
+              </p>
+            </div>
+            <div class={nuevo ? 'mx-auto mt-8 max-w-4xl' : 'mt-6 lg:max-w-3xl'}>
+              <Visor360
+                client:visible
+                modelo={datos.nombre}
+                base={datos.visor360.base}
+                colores={datos.visor360.colores}
+                cuadros={datos.visor360.cuadros}
+              />
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 3. Exterior -->
+  <section id="exterior" class="scroll-mt-36 bg-surface pb-20 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <p class="rotulo text-primary/75">Exterior</p>
+      {
+        datos.exterior ? (
+          <div class="mt-3 grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <h2 class="text-headline-sm font-bold tracking-tight lg:text-headline">
+                {datos.exterior.titulo}
+              </h2>
+              {datos.exterior.parrafos.map((parrafo) => (
+                <p class="mt-4 text-body-lg text-primary/75">{parrafo}</p>
+              ))}
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              {['exterior 1', 'exterior 2'].map((toma, indice) => {
+                const foto = datos.fotos?.exterior?.[indice];
+                return foto ? (
+                  <div class="relative aspect-video overflow-hidden rounded-glass">
+                    <img src={foto.src} alt={foto.alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+                  </div>
+                ) : (
+                  <div class="flex aspect-video items-center justify-center rounded-glass border border-dashed border-primary/15 bg-surface-variant p-4 text-center">
+                    <Marcador texto={`FOTO · ${datos.nombre} · ${toma}`} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div class="mt-4">
+            <BloquePendiente titulo="EXTERIOR · titular, textos y dos fotos" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 4. Interior -->
+  <section id="interior" class="scroll-mt-36 bg-primary py-20 text-white sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <p class="rotulo text-white/70">Interior</p>
+      {
+        datos.interior ? (
+          <>
+            <div class="mt-3 grid gap-10 lg:grid-cols-2 lg:gap-16">
+              <div>
+                <h2 class="text-headline-sm font-bold tracking-tight lg:text-headline">
+                  {datos.interior.titulo}
+                </h2>
+                {datos.interior.parrafos.map((parrafo) => (
+                  <p class="mt-4 text-body-lg text-white/75">{parrafo}</p>
+                ))}
+              </div>
+              {datos.fotos?.interior ? (
+                <div class="relative aspect-video overflow-hidden rounded-glass">
+                  <img src={datos.fotos.interior.src} alt={datos.fotos.interior.alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+                </div>
+              ) : (
+                <div class="flex aspect-video items-center justify-center rounded-glass border border-dashed border-white/25 bg-white/5 p-4 text-center">
+                  <Marcador texto={`FOTO · ${datos.nombre} · interior`} class="!text-white/70" />
+                </div>
+              )}
+            </div>
+            {datos.interior.indicadores && (
+              <dl class="mt-12 grid gap-8 border-t border-white/20 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+                {datos.interior.indicadores.map((dato) => (
+                  <div>
+                    <dd class="font-mono text-title font-medium">{dato.valor}</dd>
+                    <dt class="mt-1 text-body text-white/75">{dato.etiqueta}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        ) : (
+          <div
+            class="mt-4 flex flex-col items-start gap-2 rounded-glass border border-dashed border-white/25 bg-white/5 px-6 py-8"
+          >
+            <p class="rotulo text-white/70">Pendiente</p>
+            <p class="font-mono text-[0.8125rem] leading-relaxed text-white/70">
+              [INTERIOR · titular, textos, foto y cuatro indicadores · se completa con ficha técnica
+              en PDF]
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 5. Tecnología y conectividad -->
+  <section id="tecnologia" class={`scroll-mt-36 py-20 sm:py-24 ${nuevo ? 'bg-primary text-white' : 'bg-surface'}`}>
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class={nuevo ? 'rotulo text-silver' : 'rotulo text-primary/75'}>
+          Tecnología y conectividad
+        </p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Lo que trae adentro
+        </h2>
+      </div>
+      {
+        /*
+          Diseño nuevo: filas alternadas, foto de un lado y texto del otro,
+          como en el sitio oficial. El resto de los modelos sigue con la
+          grilla de cuatro tarjetas.
+        */
+        nuevo && datos.tecnologia ? (
+          <ul class="mt-14 space-y-14 lg:space-y-20">
+            {datos.tecnologia.map((item, indice) => {
+              const foto = datos.fotos?.tecnologia?.[indice];
+              const invertida = indice % 2 === 1;
+              return (
+                <li class="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                  <div class={invertida ? 'lg:order-last' : ''}>
+                    {foto ? (
+                      <div class="relative aspect-[4/3] overflow-hidden rounded-glass">
+                        <img
+                          src={foto.src}
+                          alt={foto.alt}
+                          loading="lazy"
+                          decoding="async"
+                          class="absolute inset-0 h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div class="flex aspect-[4/3] items-center justify-center rounded-glass border border-dashed border-white/20 p-4 text-center">
+                        <Marcador texto={`FOTO · ${item.titulo}`} class="!text-white/60" />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h3 class="text-headline-sm font-bold tracking-tight">{item.titulo}</h3>
+                    <p class="mt-4 text-body-lg text-white/80">{item.descripcion}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : datos.tecnologia ? (
+          <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {datos.tecnologia.map((item, indice) => (
+              <li class="rounded-glass bg-white p-6 shadow-sm shadow-primary/5">
+                {datos.fotos?.tecnologia?.[indice] ? (
+                  <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                    <img src={datos.fotos.tecnologia[indice].src} alt={datos.fotos.tecnologia[indice].alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+                  </div>
+                ) : (
+                  <div class="flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed border-primary/15 bg-surface-variant p-3 text-center">
+                    <Marcador texto={`FOTO · ${item.titulo}`} />
+                  </div>
+                )}
+                <h3 class="mt-5 text-title font-bold tracking-tight">{item.titulo}</h3>
+                <p class="mt-2 text-body text-primary/75">{item.descripcion}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="mt-8">
+            <BloquePendiente titulo="TECNOLOGÍA · cuatro tarjetas con imagen y descripción" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 6. Seguridad -->
+  <section id="seguridad" class="scroll-mt-36 bg-surface pb-20 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class="rotulo text-primary/75">Seguridad</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Equipamiento de seguridad
+        </h2>
+      </div>
+      {
+        datos.seguridad ? (
+          <ul class="mt-10 grid gap-5 lg:grid-cols-3">
+            {datos.seguridad.map((grupo) => (
+              <li class="rounded-glass bg-white p-6 shadow-sm shadow-primary/5">
+                <h3 class="text-title font-bold tracking-tight">{grupo.titulo}</h3>
+                <ul class="mt-4 space-y-2.5">
+                  {grupo.items.map((item) => (
+                    <li class="flex gap-2.5 text-body text-primary/75">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        class="mt-1 h-3.5 w-3.5 shrink-0 text-accent-ink"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="m3 8.5 3.5 3.5L13 5" />
+                      </svg>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="mt-8">
+            <BloquePendiente titulo="SEGURIDAD · tres tarjetas con el equipamiento agrupado" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 7. Performance -->
+  <section id="performance" class="scroll-mt-36 bg-surface-variant py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class="rotulo text-primary/75">Performance</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">Ficha técnica</h2>
+      </div>
+
+      {
+        datos.performance ? (
+          <div class="mt-10 grid gap-5 sm:grid-cols-2">
+            {datos.performance.map((bloque) => (
+              <div class="rounded-glass bg-white p-6 shadow-sm shadow-primary/5">
+                <h3 class="text-title font-bold tracking-tight">{bloque.titulo}</h3>
+                <dl class="mt-4">
+                  {bloque.filas.map((fila) => (
+                    <div class="flex justify-between gap-6 border-b border-primary/10 py-3 last:border-0">
+                      <dt class="text-body text-primary/75">{fila.etiqueta}</dt>
+                      <dd class="text-right font-mono text-body text-primary">{fila.valor}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="mt-8">
+            <BloquePendiente titulo="PERFORMANCE · motor, transmisión, chasis y dimensiones" />
+          </div>
+        )
+      }
+
+      <p class="mt-8">
+        {
+          datos.fichaPdf ? (
+            <a
+              href={datos.fichaPdf}
+              download
+              class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-6 py-3 text-body text-primary transition-colors hover:bg-surface"
+            >
+              Descargar ficha técnica (PDF)
+            </a>
+          ) : (
+            <span class="inline-flex items-center gap-2.5 text-body text-primary/75">
+              Descargar ficha técnica (PDF)
+              <Marcador texto="ARCHIVO PENDIENTE" />
+            </span>
+          )
+        }
+      </p>
+    </div>
+  </section>
+
+  <!-- 8. Fotos en la agencia -->
+  <section id="agencia" class="scroll-mt-36 bg-surface py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class="rotulo text-primary/75">Galería</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          {nuevo ? `El ${datos.nombre} en nuestra agencia` : 'Fotos del vehículo en el local'}
+        </h2>
+      </div>
+      <div class="mt-10 lg:max-w-3xl">
+        <GaleriaFotos
+          client:visible
+          fotos={fotosGaleria}
+          etiqueta={`Galería del ${datos.nombre}`}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Versiones y colores -->
+  <section id="equipamiento" class="scroll-mt-36 bg-surface pb-20 sm:pb-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class={nuevo ? 'mx-auto max-w-3xl text-center' : ''}>
+        <p class="rotulo text-primary/75">Equipamiento</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Versiones y colores
+        </h2>
+      </div>
+      <p class="mt-3 text-body-lg text-primary/75">{datos.versiones}</p>
+
+      {
+        /* Sin tabla no se muestra nada: los modelos de una sola versión no
+           tienen qué comparar. */
+        datos.tablaVersiones && (
+          <div class="mt-10 overflow-x-auto rounded-glass bg-white shadow-sm shadow-primary/5">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-primary/10">
+                  <th scope="col" class="rotulo px-6 py-4 text-primary/75">
+                    Característica
+                  </th>
+                  {datos.tablaVersiones.nombres.map((nombre) => (
+                    <th scope="col" class="px-6 py-4 text-body font-medium text-primary">
+                      {nombre}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {datos.tablaVersiones.filas.map((fila) => (
+                  <tr class="border-b border-primary/10 last:border-0">
+                    <th scope="row" class="px-6 py-4 text-body font-normal text-primary/75">
+                      {fila.etiqueta}
+                    </th>
+                    {fila.valores.map((valor) => (
+                      <td class="px-6 py-4 font-mono text-body text-primary">{valor}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {datos.tablaVersiones.nota && (
+              <p class="border-t border-primary/10 px-6 py-4 text-body text-primary/75">
+                {datos.tablaVersiones.nota}
+              </p>
+            )}
+          </div>
+        )
+      }
+
+      <div class="mt-8">
+        <h3 class="text-title font-bold tracking-tight">Colores de carrocería</h3>
+        {
+          datos.colores ? (
+            <ul class="mt-5 flex flex-wrap gap-6">
+              {datos.colores.map((color) => (
+                <li class="flex items-center gap-3">
+                  {color.hex ? (
+                    <span
+                      aria-hidden="true"
+                      class="h-10 w-10 rounded-full border border-primary/15"
+                      style={`background-color: ${color.hex}`}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      class="h-10 w-10 rounded-full border border-dashed border-primary/25"
+                    />
+                  )}
+                  <span class="text-body text-primary/80">{color.nombre}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="mt-5">
+              <BloquePendiente titulo="COLORES · nombre y muestra de cada color" />
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Formulario de consulta -->
+  <section id="consulta" class="scroll-mt-36 bg-surface-variant py-20 sm:py-24">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 sm:px-8 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <p class="rotulo text-primary/75">Consulta</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Hablemos del {datos.nombre}
+        </h2>
+        <p class="mt-4 max-w-sm text-body-lg text-primary/75">
+          Dejanos tus datos y te contactamos para coordinar una prueba de manejo o pasarte toda
+          la información del modelo.
+        </p>
+      </div>
+
+      <FormularioConsulta
+        client:visible
+        modelos={todos.map((item) => item.data.nombre)}
+        modeloFijo={datos.nombre}
+        envioHabilitado={false}
+      />
+    </div>
+  </section>
+
+  <!-- 11. Cierre -->
+  <section class="bg-primary py-20 text-white sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 text-center sm:px-8">
+      <h2 class="text-headline-sm font-bold tracking-tight lg:text-headline">
+        ¿Listo para probarlo?
+      </h2>
+      <p class="mx-auto mt-4 max-w-md text-body-lg text-white/75">
+        Coordinamos día y horario para que manejes el {datos.nombre} en {sitio.ciudad}.
+      </p>
+      <p class="mt-8">
+        <a
+          href="#consulta"
+          class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-body font-medium text-white transition-colors hover:bg-accent/90"
+        >
+          Agendá tu test drive
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            class="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 8h10M9 4l4 4-4 4"></path>
+          </svg>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 12. Otros modelos -->
+  <section class="bg-surface py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <p class="rotulo text-primary/75">Otros modelos</p>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2">
+        {
+          otros.map((item) => (
+            <li>
+              <a
+                href={`/modelos/${item.id}`}
+                class="flex items-center justify-between gap-6 rounded-glass bg-white p-6 shadow-sm shadow-primary/5 transition-colors hover:bg-surface-variant"
+              >
+                <span>
+                  <span class="rotulo block text-primary/75">{item.data.etiqueta}</span>
+                  <span class="mt-2 block text-title font-bold tracking-tight text-primary">
+                    {item.data.nombre}
+                  </span>
+                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  class="h-4 w-4 shrink-0 text-primary"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,21 @@
+---
+/**
+ * Hueco de un bloque que todavía no tiene datos confirmados.
+ * Deja a la vista qué falta y de dónde sale, sin inventar contenido.
+ */
+interface Props {
+  titulo: string;
+  fuente?: string;
+}
+
+const { titulo, fuente = 'ficha técnica en PDF' } = Astro.props;
+---
+
+<div
+  class="flex flex-col items-start gap-2 rounded-glass border border-dashed border-primary/20 bg-surface-variant/60 px-6 py-8"
+>
+  <p class="rotulo text-primary/75">Pendiente</p>
+  <p class="font-mono text-[0.8125rem] leading-relaxed text-primary/75">
+    [{titulo} · se completa con {fuente}]
+  </p>
+</div>

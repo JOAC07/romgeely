@@ -1,0 +1,38 @@
+---
+import { enlaceWhatsApp, sitio } from '../data/sitio';
+
+/**
+ * Botón flotante de WhatsApp, presente en todas las páginas.
+ * Mientras el número esté pendiente, se muestra desactivado: no se simula
+ * un enlace que no funciona.
+ */
+const href = enlaceWhatsApp(`Hola ${sitio.nombre}, quiero hacer una consulta.`);
+
+const base =
+  'fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-accent text-white shadow-xl shadow-primary/25 transition-colors sm:bottom-7 sm:right-7';
+---
+
+{
+  href ? (
+      <a data-boton-whatsapp href={href} target="_blank" rel="noopener" class={`${base} h-14 w-14 justify-center sm:h-auto sm:w-auto sm:px-6 sm:py-3.5 hover:bg-accent-ink`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-6 w-6 shrink-0 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.8-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+        </svg>
+        <span class="sr-only sm:not-sr-only sm:text-body sm:font-medium">WhatsApp</span>
+      </a>
+    ) : (
+      <span
+        data-boton-whatsapp
+        aria-disabled="true"
+        title="Pendiente: número de WhatsApp"
+        class={`${base} h-14 w-14 cursor-not-allowed justify-center opacity-60 sm:h-auto sm:w-auto sm:px-6 sm:py-3.5`}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-6 w-6 shrink-0 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.8-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+        </svg>
+        <span class="sr-only sm:not-sr-only sm:text-body sm:font-medium">
+          WhatsApp <span class="sr-only">(pendiente de configurar)</span>
+        </span>
+      </span>
+    )
+}

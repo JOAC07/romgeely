@@ -1,0 +1,382 @@
+@import "tailwindcss";
+
+/* Tipografías autoalojadas (sin pedidos a Google Fonts) */
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource/alata/latin-400.css";
+@import "@fontsource-variable/source-code-pro/wght.css";
+
+/* Fundamentos del diseño aprobado (lienzo "Fundamentos", 17/11) */
+@theme {
+  /* Color */
+  --color-primary: #1a2233;
+  --color-accent: #5b76a8;
+  --color-accent-ink: #3f5688; /* texto y enlaces sobre fondo claro */
+  --color-blush: #d8b8be;
+  --color-silver: #c8d0dc;
+  --color-surface: #f4f6fa;
+  --color-surface-variant: #e6ebf2;
+  --color-surface-dark: #11151f;
+
+  /* Familias */
+  --font-display: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Alata", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro Variable", ui-monospace, monospace;
+
+  /* Escala tipográfica (tamaño / interlineado) */
+  --text-display: 3.5rem; /* 56/62 */
+  --text-display--line-height: calc(62 / 56);
+  --text-display-sm: 2rem; /* 32/38, móvil */
+  --text-display-sm--line-height: calc(38 / 32);
+  --text-headline: 2.25rem; /* 36/42 */
+  --text-headline--line-height: calc(42 / 36);
+  --text-headline-sm: 1.5rem; /* 24/30, móvil */
+  --text-headline-sm--line-height: calc(30 / 24);
+  --text-title: 1.25rem; /* 20/28 */
+  --text-title--line-height: calc(28 / 20);
+  --text-body-lg: 1.125rem; /* 18/28 */
+  --text-body-lg--line-height: calc(28 / 18);
+  --text-body: 0.9375rem; /* 15/24 */
+  --text-body--line-height: calc(24 / 15);
+  --text-label: 0.75rem; /* 12/16 */
+  --text-label--line-height: calc(16 / 12);
+  --text-label--letter-spacing: 0.8px;
+
+  /* Radio del vidrio esmerilado */
+  --radius-glass: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+}
+
+/* Vidrio esmerilado: blanco al 78 %, desenfoque 20 px, radio 24 px */
+@utility vidrio {
+  background-color: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-glass);
+}
+
+/* Rótulo: mayúsculas, 12/16, 0,8 px */
+@utility rotulo {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Animaciones (aprobadas el 18/11)
+   Criterio: premium y suave. Solo opacity, translate, scale y clip-path.
+   Con prefers-reduced-motion todo queda instantáneo (regla de @layer base).
+   ========================================================================== */
+
+:root {
+  /* Arranca rápido y frena muy suave: la curva de todas las entradas. */
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-rapida: 200ms;
+  --dur-media: 350ms;
+  --dur-entrada: 900ms;
+  --dur-foto: 1400ms;
+}
+
+/* --- Transición entre páginas (View Transitions nativas, sin JavaScript) --- */
+
+@view-transition {
+  navigation: auto;
+}
+
+/*
+  Con movimiento reducido, el cambio de página es instantáneo. No se usa
+  `@view-transition { navigation: none }` dentro de la media query: el
+  compilador de CSS la saca de la media y desactivaría la transición para todos.
+*/
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 220ms ease both vt-salir;
+}
+
+::view-transition-new(root) {
+  animation: 450ms var(--ease-premium) both vt-entrar;
+}
+
+/* Foto que viaja de la tarjeta al hero de la ficha. */
+::view-transition-group(*) {
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-premium);
+}
+
+@keyframes vt-salir {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+/* El encabezado y el botón de WhatsApp quedan quietos al cambiar de página. */
+[data-encabezado] {
+  view-transition-name: encabezado;
+}
+
+[data-boton-whatsapp] {
+  view-transition-name: boton-whatsapp;
+}
+
+/* --- Encabezado: la franja gana sombra al bajar --- */
+
+[data-encabezado] {
+  transition: box-shadow var(--dur-media) var(--ease-premium);
+}
+
+/* Al bajar, la franja gana sombra. Antes se aclaraba, porque era de vidrio. */
+[data-encabezado][data-desplazado] {
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+}
+
+/* --- Botones: presión y flecha --- */
+
+:is(a, button).rounded-full {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: var(--dur-rapida);
+  transition-timing-function: var(--ease-premium);
+}
+
+:is(a, button).rounded-full:active:not(:disabled, [aria-disabled='true']) {
+  transform: scale(0.98);
+}
+
+/* La flecha de los botones de acción se corre al pasar el mouse. */
+svg:has(> path[d^='M3 8h10']) {
+  transition: translate var(--dur-media) var(--ease-premium);
+}
+
+:is(a, button):hover svg:has(> path[d^='M3 8h10']) {
+  translate: 4px 0;
+}
+
+/* --- Aparición al hacer scroll (la marca el script de Base.astro) --- */
+
+.js [data-revelar] {
+  transition:
+    opacity var(--dur-entrada) var(--ease-premium) var(--retraso, 0ms),
+    translate var(--dur-entrada) var(--ease-premium) var(--retraso, 0ms),
+    clip-path var(--dur-foto) var(--ease-premium) var(--retraso, 0ms);
+}
+
+/* Bloques: fundido y subida. */
+.js [data-revelar='']:not([data-revelado]) {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+/* Fotos: se descubren de abajo hacia arriba, con un leve acercamiento. */
+.js [data-revelar='foto']:not([data-revelado]) {
+  clip-path: inset(100% 0 0 0);
+}
+
+.js [data-revelar='foto'] > :is(img, iframe, div) {
+  /* Incluye opacity para no anular el fundido cruzado de las galerías. */
+  transition:
+    scale var(--dur-foto) var(--ease-premium) var(--retraso, 0ms),
+    opacity 900ms ease-in-out;
+}
+
+.js [data-revelar='foto']:not([data-revelado]) > :is(img, iframe, div) {
+  scale: 1.08;
+}
+
+/* Titulares: cada palabra sube desde atrás de una máscara. */
+.palabra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Aire para que la máscara no corte descendentes (g, p, y). */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.palabra > span {
+  display: inline-block;
+  transition: translate var(--dur-entrada) var(--ease-premium)
+    calc(var(--retraso, 0ms) + var(--i, 0) * 45ms);
+}
+
+.js :is([data-revelar='titulo'], [data-revelar-palabras]):not([data-revelado]) .palabra > span {
+  translate: 0 110%;
+}
+
+/* --- Animaciones de montaje (islas React) --- */
+
+/* Hero: palabras del titular. */
+.palabra-entra {
+  display: inline-block;
+  animation: palabra-subir var(--dur-entrada) var(--ease-premium) both;
+  animation-delay: calc(var(--base, 0ms) + var(--i, 0) * 45ms);
+}
+
+/* Hero: rótulo, bajada y botones. */
+.bloque-entra {
+  animation: bloque-subir var(--dur-entrada) var(--ease-premium) both;
+  animation-delay: var(--base, 0ms);
+}
+
+@keyframes palabra-subir {
+  from {
+    translate: 0 110%;
+  }
+}
+
+@keyframes bloque-subir {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* Hero: acercamiento lento de la foto mientras dura el slide. */
+.foto-acercar {
+  animation: foto-acercar 7s linear both;
+}
+
+@keyframes foto-acercar {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.06;
+  }
+}
+
+/* Hero: la foto aparece al cargar la página. */
+.foto-inicial {
+  animation: aparecer 1600ms var(--ease-premium) both;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Indicador del carrusel: se llena en lo que dura el slide. */
+.progreso-llenar {
+  transform-origin: left center;
+  animation: progreso-llenar var(--duracion, 6000ms) linear both;
+}
+
+@keyframes progreso-llenar {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* Pausa del carrusel: se congelan el acercamiento y la barra. */
+[data-pausado] :is(.foto-acercar, .progreso-llenar) {
+  animation-play-state: paused;
+}
+
+/* Desplegable de escritorio. */
+.desplegar {
+  transform-origin: top left;
+  animation: desplegar var(--dur-media) var(--ease-premium) both;
+}
+
+@keyframes desplegar {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    scale: 0.98;
+  }
+}
+
+/* Menú móvil: el fondo se oscurece y el panel baja. */
+.velo-entra {
+  animation: aparecer var(--dur-media) ease both;
+}
+
+.panel-entra {
+  transform-origin: top center;
+  animation: desplegar 450ms var(--ease-premium) both;
+}
+
+/* Mensajes de error de los formularios. */
+.error-entra {
+  animation: error-entrar var(--dur-rapida) var(--ease-premium) both;
+}
+
+@keyframes error-entrar {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Botón de WhatsApp: entra una sola vez por visita, al segundo de cargar. */
+[data-primera-visita] [data-boton-whatsapp] {
+  animation: boton-entrar 700ms var(--ease-premium) 1s both;
+}
+
+@keyframes boton-entrar {
+  from {
+    opacity: 0;
+    scale: 0.85;
+    translate: 0 12px;
+  }
+}
+
+/* Fotos que cambian por fundido (hero y galerías). */
+.capa-foto {
+  transition: opacity 900ms ease-in-out;
+}

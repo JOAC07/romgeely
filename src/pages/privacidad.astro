@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import Marcador from '../components/Marcador.astro';
+import { sitio } from '../data/sitio';
+
+/**
+ * Política de privacidad (Ley 25.326 de Protección de Datos Personales).
+ *
+ * Lo que depende de datos de la concesionaria figura como marcador: razón
+ * social, domicilio, email para ejercer derechos y plazo de conservación.
+ *
+ * Nota: la leyenda que exigía la Disposición DNPDP 10/2008 no se incluye
+ * porque esa norma fue derogada por la Resolución AAIP 14/2018.
+ */
+const actualizado = '18 de noviembre de 2026';
+
+const titulo = `Política de privacidad — ${sitio.nombre}`;
+const descripcion =
+  'Cómo trata Geely ROM los datos personales que dejás en el sitio, para qué los usa y cómo ejercer tus derechos de acceso, rectificación y supresión.';
+---
+
+<Base title={titulo} description={descripcion}>
+  <section class="bg-surface py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-6 sm:px-8">
+      <p class="rotulo text-primary/75">Legales</p>
+      <h1 class="mt-3 text-display-sm font-bold tracking-tight lg:text-display">
+        Política de privacidad
+      </h1>
+      <p class="mt-5 text-body-lg text-primary/70">
+        Esta política explica qué datos personales recibimos a través de este sitio, para qué
+        los usamos y cómo podés ejercer tus derechos. Se rige por la Ley 25.326 de Protección
+        de Datos Personales de la República Argentina.
+      </p>
+      <p class="mt-3 font-mono text-[0.6875rem] text-primary/75">
+        Última actualización: {actualizado}
+      </p>
+
+      <div class="prosa mt-14">
+        <h2>Quién es responsable de tus datos</h2>
+        <p>
+          El responsable del tratamiento es <Marcador texto="RAZÓN SOCIAL" />, que opera
+          comercialmente como {sitio.nombre}, con domicilio en{' '}
+          {sitio.direccion ? sitio.direccion : <Marcador texto="DOMICILIO" />}.
+        </p>
+
+        <h2>Qué datos pedimos</h2>
+        <p>
+          Solo los necesarios para responderte. En los formularios del sitio te pedimos nombre,
+          teléfono y, según el caso, email, modelo de interés, motivo de la consulta y un
+          mensaje libre. No pedimos documento, datos bancarios ni datos sensibles.
+        </p>
+        <p>
+          Todos los campos son voluntarios: si no los completás, no podemos contactarte, y esa
+          es la única consecuencia. Si nos escribís por WhatsApp o por teléfono, los datos que
+          recibimos son los que vos nos compartas en esa conversación.
+        </p>
+
+        <h2>Para qué los usamos</h2>
+        <ul>
+          <li>Responder tu consulta.</li>
+          <li>Coordinar una prueba de manejo o una visita al local.</li>
+          <li>Enviarte la información del modelo que pediste.</li>
+        </ul>
+        <p>
+          No los usamos para publicidad ni para enviarte comunicaciones que no hayas pedido, y
+          no elaboramos perfiles con ellos. La base legal es tu consentimiento, que das al
+          marcar la casilla del formulario antes de enviarlo.
+        </p>
+
+        <h2>Cuánto tiempo los guardamos</h2>
+        <p>
+          Conservamos tu consulta durante <Marcador texto="PLAZO DE CONSERVACIÓN" /> desde el
+          último contacto. Pasado ese plazo, la eliminamos. Si en el medio nos pedís que la
+          borremos, lo hacemos antes.
+        </p>
+
+        <h2>Con quién los compartimos</h2>
+        <p>
+          No vendemos ni cedemos tus datos. Para que el sitio funcione intervienen dos
+          proveedores técnicos, que tratan los datos solo para prestarnos el servicio:
+        </p>
+        <ul>
+          <li><strong>Cloudflare</strong>, que aloja el sitio y procesa el envío del formulario.</li>
+          <li><strong>Resend</strong>, que entrega esos mensajes en nuestra casilla de correo.</li>
+        </ul>
+        <p>
+          También podemos compartirlos si una autoridad competente nos lo requiere por una vía
+          legal.
+        </p>
+
+        <h2>Cookies y seguimiento</h2>
+        <p>
+          Este sitio no usa cookies de seguimiento, ni herramientas de analítica, ni píxeles de
+          redes sociales. Si en el futuro incorporamos alguna, lo vamos a avisar acá y te vamos
+          a pedir el consentimiento que corresponda.
+        </p>
+
+        <h2>Tus derechos</h2>
+        <p>
+          Podés pedirnos acceder a tus datos, rectificarlos, actualizarlos o suprimirlos. Para
+          hacerlo, escribinos a{' '}
+          {
+            sitio.email ? (
+              <a href={`mailto:${sitio.email}`}>{sitio.email}</a>
+            ) : (
+              <Marcador texto="EMAIL PARA EJERCER DERECHOS" />
+            )
+          }{' '}
+          indicando tu nombre y el dato que querés revisar. Vamos a pedirte que acredites tu
+          identidad antes de responder.
+        </p>
+        <p>Según la Ley 25.326, los plazos son:</p>
+        <ul>
+          <li>
+            <strong>Acceso:</strong> respondemos dentro de los diez días corridos. Es gratuito y
+            podés ejercerlo cada seis meses, o antes si acreditás un interés legítimo.
+          </li>
+          <li>
+            <strong>Rectificación, actualización o supresión:</strong> dentro de los cinco días
+            hábiles de recibido tu reclamo, sin costo.
+          </li>
+        </ul>
+
+        <h2>Organismo de control</h2>
+        <p>
+          La Agencia de Acceso a la Información Pública (AAIP) es el organismo de control de la
+          Ley 25.326 y atiende las denuncias de quienes consideren afectados sus derechos.
+        </p>
+
+        <h2>Cambios en esta política</h2>
+        <p>
+          Si cambiamos la forma en que tratamos los datos, vamos a actualizar esta página y la
+          fecha que figura arriba.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Tipografía de lectura larga, con las variables del `@theme` de global.css. */
+  .prosa :global(h2) {
+    margin-top: 2.5rem;
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-primary);
+  }
+
+  .prosa :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .prosa :global(p),
+  .prosa :global(ul) {
+    margin-top: 1rem;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: color-mix(in oklab, var(--color-primary) 75%, transparent);
+  }
+
+  .prosa :global(ul) {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .prosa :global(li) {
+    margin-top: 0.5rem;
+  }
+
+  .prosa :global(strong) {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .prosa :global(a) {
+    color: var(--color-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

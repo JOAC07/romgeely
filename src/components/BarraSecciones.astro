@@ -1,0 +1,94 @@
+---
+/**
+ * Barra de anclas que queda pegada abajo del encabezado y subraya la sección
+ * que se está mirando. Sigue la disposición del sitio oficial de Geely
+ * Argentina. En celular se desplaza de costado, porque no entran todas.
+ */
+interface Props {
+  secciones: { id: string; nombre: string }[];
+}
+
+const { secciones } = Astro.props;
+---
+
+<nav
+  data-barra-secciones
+  aria-label="Secciones de la ficha"
+  class="sticky top-[3.75rem] z-40 border-b border-white/10 bg-primary/95 backdrop-blur-md"
+>
+  <ul
+    class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:px-8 lg:justify-center [&::-webkit-scrollbar]:hidden"
+  >
+    {
+      secciones.map((seccion) => (
+        <li class="shrink-0">
+          <a
+            href={`#${seccion.id}`}
+            data-ancla={seccion.id}
+            class="block border-b-2 border-transparent px-4 py-3.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-white/60 transition-colors hover:text-white aria-[current=true]:border-accent aria-[current=true]:text-white"
+          >
+            {seccion.nombre}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  /*
+   * Marca el ancla de la sección visible. Usa IntersectionObserver con un
+   * margen que recorta la pantalla a una franja de la parte de arriba: así la
+   * sección activa es la que está entrando, no la que ocupa más alto.
+   */
+  function activarBarra() {
+    const barra = document.querySelector<HTMLElement>('[data-barra-secciones]');
+    if (!barra) return;
+
+    const anclas = new Map<string, HTMLAnchorElement>();
+    barra.querySelectorAll<HTMLAnchorElement>('[data-ancla]').forEach((a) => {
+      anclas.set(a.dataset.ancla!, a);
+    });
+
+    const secciones = [...anclas.keys()]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!secciones.length) return;
+
+    const visibles = new Set<string>();
+
+    const marcar = () => {
+      // De las que se ven, gana la primera en el orden de la página.
+      const activa = secciones.find((seccion) => visibles.has(seccion.id));
+      anclas.forEach((ancla, id) => {
+        if (activa && id === activa.id) {
+          ancla.setAttribute('aria-current', 'true');
+          // La mantiene a la vista cuando la barra se desplaza de costado.
+          const lista = ancla.closest('ul');
+          if (lista && lista.scrollWidth > lista.clientWidth) {
+            const izq = ancla.offsetLeft - lista.clientWidth / 2 + ancla.clientWidth / 2;
+            lista.scrollTo({ left: izq, behavior: 'smooth' });
+          }
+        } else {
+          ancla.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) visibles.add(entrada.target.id);
+          else visibles.delete(entrada.target.id);
+        }
+        marcar();
+      },
+      { rootMargin: '-25% 0px -60% 0px' },
+    );
+
+    secciones.forEach((seccion) => observador.observe(seccion));
+  }
+
+  activarBarra();
+  document.addEventListener('astro:after-swap', activarBarra);
+</script>

@@ -1,0 +1,190 @@
+---
+import '../styles/global.css';
+import BotonWhatsApp from '../components/BotonWhatsApp.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Las páginas que no empiezan con un hero necesitan aire bajo el encabezado fijo. */
+  espacioSuperior?: boolean;
+}
+
+const { title, description, espacioSuperior = true } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_AR" />
+    <!--
+      Antes de pintar: marca que hay JavaScript (habilita las animaciones de
+      aparición) y si es la primera página de la visita (el botón de WhatsApp
+      entra animado solo esa vez).
+    -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('rom-visita')) {
+          document.documentElement.setAttribute('data-primera-visita', '');
+          sessionStorage.setItem('rom-visita', '1');
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-body focus:text-white"
+      >Saltar al contenido</a
+    >
+    <Header />
+    <main id="contenido" class={espacioSuperior ? 'pt-28 sm:pt-32' : ''}>
+      <slot />
+    </main>
+    <Footer />
+    <BotonWhatsApp />
+
+    <!--
+      Animaciones de aparición al hacer scroll y encabezado al desplazarse.
+      Marca los elementos de forma automática para no repetir atributos en cada
+      página: bloques de cada sección (fundido), hijos de las grillas
+      (escalonados), titulares h1/h2 (máscara por palabra) y recuadros de foto
+      (recorte). Las islas React no se tocan: animan por su cuenta.
+      Un elemento se excluye con `data-sin-revelar`.
+    -->
+    <script is:inline>
+      (() => {
+        const encabezado = document.querySelector('[data-encabezado]');
+        const alDesplazar = () => encabezado?.toggleAttribute('data-desplazado', scrollY > 40);
+        alDesplazar();
+        addEventListener('scroll', alDesplazar, { passive: true });
+
+        const main = document.getElementById('contenido');
+        if (!main) return;
+
+        const libre = (el) => !el.closest('astro-island, [data-sin-revelar]');
+        // Islas, scripts y estilos no se animan desde acá.
+        const omitir = (el) => /^(ASTRO-ISLAND|SCRIPT|STYLE|TEMPLATE)$/.test(el.tagName);
+        const marcar = (el, tipo, retraso) => {
+          if (!el.hasAttribute('data-revelar')) el.setAttribute('data-revelar', tipo);
+          if (retraso) el.style.setProperty('--retraso', `${retraso}ms`);
+        };
+
+        // Recuadros de foto. Los que viajan entre páginas (data-transicion) no.
+        main.querySelectorAll('[class*="aspect-"]').forEach((el) => {
+          if (libre(el) && !el.hasAttribute('data-transicion')) marcar(el, 'foto');
+        });
+
+        // Bloques de cada sección, en secuencia; las grillas, hijo por hijo.
+        main.querySelectorAll('section > div').forEach((contenedor) => {
+          if (!libre(contenedor)) return;
+          [...contenedor.children].forEach((hijo, i) => {
+            if (omitir(hijo)) return;
+            const retraso = Math.min(i, 6) * 80;
+            if (/^H[12]$/.test(hijo.tagName)) return marcar(hijo, 'titulo', retraso);
+            if (hijo.classList.contains('grid')) {
+              [...hijo.children].forEach((celda, j) => {
+                if (!omitir(celda)) marcar(celda, '', retraso + Math.min(j, 8) * 90);
+              });
+              return;
+            }
+            marcar(hijo, '', retraso);
+          });
+        });
+
+        // Grillas anidadas (tarjetas dentro de una columna).
+        main.querySelectorAll('[data-revelar] .grid').forEach((grilla) => {
+          if (!libre(grilla)) return;
+          [...grilla.children].forEach((celda, j) => {
+            if (!omitir(celda)) marcar(celda, '', Math.min(j, 8) * 90);
+          });
+        });
+
+        const elementos = [...document.querySelectorAll('[data-revelar]')];
+        const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducido || !('IntersectionObserver' in window)) {
+          elementos.forEach((el) => el.setAttribute('data-revelado', ''));
+          return;
+        }
+
+        // Titulares: cada palabra en su máscara. Los hijos que son elementos
+        // (marcadores, enlaces) se envuelven enteros.
+        main.querySelectorAll('h1, h2').forEach((titulo) => {
+          if (!libre(titulo)) return;
+          marcar(titulo, 'titulo');
+          if (titulo.getAttribute('data-revelar') !== 'titulo') {
+            // Ya era un bloque con fundido: igual se le dan las palabras.
+            titulo.setAttribute('data-revelar-palabras', '');
+          }
+          let i = 0;
+          const envolver = (contenido) => {
+            const palabra = document.createElement('span');
+            palabra.className = 'palabra';
+            const interior = document.createElement('span');
+            interior.style.setProperty('--i', String(i++));
+            interior.append(contenido);
+            palabra.append(interior);
+            return palabra;
+          };
+          [...titulo.childNodes].forEach((nodo) => {
+            if (nodo.nodeType === Node.TEXT_NODE) {
+              const partes = (nodo.textContent ?? '').split(/(\s+)/);
+              const fragmento = document.createDocumentFragment();
+              partes.forEach((parte) => {
+                if (!parte) return;
+                fragmento.append(/^\s+$/.test(parte) ? document.createTextNode(parte) : envolver(parte));
+              });
+              nodo.replaceWith(fragmento);
+            } else if (nodo.nodeType === Node.ELEMENT_NODE) {
+              nodo.replaceWith(envolver(nodo.cloneNode(true)));
+            }
+          });
+        });
+
+        const titulos = [...main.querySelectorAll('[data-revelar-palabras]')];
+        const todos = [...new Set([...elementos, ...main.querySelectorAll('[data-revelar]')])];
+
+        const revelar = (el) => {
+          el.setAttribute('data-revelado', '');
+          el.querySelectorAll('[data-revelar-palabras]').forEach((t) => t.setAttribute('data-revelado', ''));
+        };
+
+        const observador = new IntersectionObserver(
+          (entradas) => {
+            entradas.forEach((entrada) => {
+              if (!entrada.isIntersecting) return;
+              revelar(entrada.target);
+              observador.unobserve(entrada.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        [...todos, ...titulos].forEach((el) => observador.observe(el));
+
+        // Al llegar con transición de página, la foto que viaja (y su tarjeta)
+        // tiene que estar visible desde el primer cuadro.
+        addEventListener('pagereveal', (evento) => {
+          if (!evento.viewTransition) return;
+          document.querySelectorAll('[data-transicion]').forEach((foto) => {
+            let nodo = foto.closest('[data-revelar]');
+            while (nodo) {
+              nodo.setAttribute('data-revelado', '');
+              nodo = nodo.parentElement?.closest('[data-revelar]') ?? null;
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

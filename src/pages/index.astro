@@ -1,0 +1,281 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FormularioConsulta from '../components/FormularioConsulta.tsx';
+import HeroCarrusel, { type Slide } from '../components/HeroCarrusel.tsx';
+import Marcador from '../components/Marcador.astro';
+import TarjetaModelo from '../components/TarjetaModelo.astro';
+import TarjetaUbicacion from '../components/TarjetaUbicacion.astro';
+import { enlaceWhatsApp, sitio } from '../data/sitio';
+
+const modelos = (await getCollection('modelos')).sort((a, b) => a.data.orden - b.data.orden);
+
+/** Baja solo la primera letra: "Autonomía WLTP" → "autonomía WLTP". */
+const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+
+const slides: Slide[] = [
+  {
+    id: 'geely-rom',
+    indicador: 'Geely ROM',
+    rotulo: `Concesionaria Geely · ${sitio.ciudad}`,
+    titulo: 'Tu próximo auto chino está en Geely ROM',
+    bajada: `ICON, EX5 y Riddara. Conocelos y probalos en ${sitio.ciudad}, ${sitio.zona}.`,
+    marcadorFoto:
+      'FOTO DE FONDO · ICON, EX5 y Riddara juntos · apaisada 2400×1350 con espacio libre a la izquierda para el texto · más recorte vertical 1080×1600 para celular',
+    foto: {
+      ancho: '/hero/geely-rom-ancho.webp',
+      movil: '/hero/geely-rom-movil.webp',
+      alt: 'Modelos Geely en exhibición',
+      posicion: '68% center',
+    },
+    acciones: [
+      { texto: 'Ver modelos', href: '/modelos', estilo: 'relleno' },
+      { texto: 'Agendar visita', href: '/contacto', estilo: 'contorno' },
+    ],
+  },
+  ...modelos.map((modelo): Slide => {
+    const [primero, segundo] = modelo.data.destacados;
+    return {
+      id: modelo.id,
+      indicador: modelo.data.nombre.replace('Geely ', ''),
+      rotulo: modelo.data.etiqueta,
+      titulo: modelo.data.nombre,
+      bajada: `${modelo.data.versiones}. ${primero!.valor} de ${minuscula(primero!.etiqueta)} y ${segundo!.valor} de ${minuscula(segundo!.etiqueta)}.`,
+      marcadorFoto: `FOTO DE FONDO · ${modelo.data.nombre} · apaisada 2400×1350 con espacio libre a la izquierda · más recorte vertical 1080×1600 para celular`,
+      foto: modelo.data.fotoHero,
+      acciones: [
+        { texto: 'Ver modelo', href: `/modelos/${modelo.id}`, estilo: 'relleno' },
+        // El test drive se ofrece solo en el EX5: es el único con unidad para probar.
+        modelo.id === 'geely-ex5'
+          ? { texto: 'Agendar test drive', href: '#test-drive', estilo: 'contorno' as const }
+          : { texto: 'Agendar visita', href: `/contacto?modelo=${modelo.id}`, estilo: 'contorno' as const },
+      ],
+    };
+  }),
+];
+
+const razones = [
+  {
+    titulo: 'Tecnología',
+    texto: null,
+    marcador: 'COMPLETAR · equipamiento de tecnología según ficha técnica',
+    icono: 'tecnologia',
+  },
+  {
+    titulo: 'Seguridad',
+    texto: null,
+    marcador: 'COMPLETAR · equipamiento de seguridad según ficha técnica',
+    icono: 'seguridad',
+  },
+  {
+    titulo: 'Garantía',
+    texto: '3 años o 100.000 km.',
+    marcador: null,
+    icono: 'garantia',
+  },
+  {
+    titulo: 'Electrificación',
+    texto: 'EX5 100% eléctrico y Riddara híbrida enchufable.',
+    marcador: null,
+    icono: 'electrificacion',
+  },
+] as const;
+
+const datosContacto = [
+  { etiqueta: 'Dirección', valor: sitio.direccion, marcador: 'DIRECCIÓN', icono: 'ubicacion' },
+  { etiqueta: 'Horarios', valor: sitio.horarios, marcador: 'HORARIOS DE ATENCIÓN', icono: 'reloj' },
+  { etiqueta: 'WhatsApp', valor: sitio.whatsappTexto, marcador: 'WHATSAPP', icono: 'chat' },
+] as const;
+
+const whatsappTestDrive = enlaceWhatsApp(
+  `Hola ${sitio.nombre}, quiero coordinar un test drive.`,
+);
+
+const titulo = `${sitio.nombre} — Concesionaria Geely en ${sitio.ciudad}, ${sitio.zona}`;
+const descripcion =
+  `Geely ICON, EX5 y Riddara en ${sitio.ciudad}, ${sitio.zona}. Conocé los modelos, pedí tu prueba de manejo y consultá por WhatsApp.`;
+---
+
+<Base title={titulo} description={descripcion} espacioSuperior={false}>
+  <HeroCarrusel client:load slides={slides} />
+
+  <!-- Modelos destacados -->
+  <section class="bg-surface py-20 sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="rotulo text-primary/75">Modelos</p>
+          <h2 class="mt-3 max-w-3xl text-headline-sm font-bold tracking-tight lg:text-headline">
+            Nafta, eléctrico o híbrido enchufable
+          </h2>
+        </div>
+        <a
+          href="/modelos"
+          class="inline-flex items-center gap-2 text-body text-accent-ink underline-offset-4 hover:underline"
+        >
+          Ver todos los modelos
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            class="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 8h10M9 4l4 4-4 4"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {modelos.map((modelo) => <TarjetaModelo modelo={modelo} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Por qué Geely -->
+  <section class="bg-primary py-20 text-white sm:py-24">
+    <div class="mx-auto max-w-7xl px-6 sm:px-8">
+      <p class="rotulo text-white/70">Por qué Geely</p>
+      <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+        Cuatro razones para elegirlo
+      </h2>
+
+      <ul class="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        {
+          razones.map((razon) => (
+            <li class="border-t border-white/20 pt-6">
+              <span class="block text-white/70">
+                {razon.icono === 'tecnologia' && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="8" y="8" width="8" height="8" rx="1.5" />
+                    <path d="M10 4v2m4-2v2m-4 12v2m4-2v2M4 10h2m-2 4h2m12-4h2m-2 4h2" />
+                  </svg>
+                )}
+                {razon.icono === 'seguridad' && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3.5 5 6.2v5.1c0 4.3 2.9 8.1 7 9.2 4.1-1.1 7-4.9 7-9.2V6.2L12 3.5Z" />
+                  </svg>
+                )}
+                {razon.icono === 'garantia' && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path d="m8.5 12.3 2.4 2.4 4.6-4.9" />
+                  </svg>
+                )}
+                {razon.icono === 'electrificacion' && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13.5 3 6 13.2h5l-.5 7.8L18 10.8h-5l.5-7.8Z" />
+                  </svg>
+                )}
+              </span>
+              <h3 class="mt-4 text-title font-bold tracking-tight">{razon.titulo}</h3>
+              {razon.texto ? (
+                <p class="mt-2 text-body text-white/70">{razon.texto}</p>
+              ) : (
+                <p class="mt-2">
+                  <Marcador texto={razon.marcador!} class="!text-white/70" />
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Prueba de manejo -->
+  <section id="test-drive" class="scroll-mt-28 bg-surface py-20 sm:py-24">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 sm:px-8 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <p class="rotulo text-primary/75">Prueba de manejo</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Manejalo antes de decidir
+        </h2>
+        <p class="mt-4 max-w-sm text-body-lg text-primary/70">
+          Dejanos tus datos y coordinamos día y horario para tu test drive.
+        </p>
+
+        <p class="mt-8">
+          {
+            whatsappTestDrive ? (
+              <a
+                href={whatsappTestDrive}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2.5 text-body text-accent-ink underline-offset-4 hover:underline"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.8-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+                </svg>
+                Prefiero escribir por WhatsApp
+              </a>
+            ) : (
+              <span class="inline-flex items-center gap-2.5 text-body text-primary/70">
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.8-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+                </svg>
+                Prefiero escribir por WhatsApp
+                <Marcador texto="WHATSAPP" />
+              </span>
+            )
+          }
+        </p>
+      </div>
+
+      <FormularioConsulta
+        client:visible
+        modelos={modelos.map((modelo) => modelo.data.nombre)}
+        envioHabilitado={false}
+      />
+    </div>
+  </section>
+
+  <!-- Contacto rápido -->
+  <section class="bg-surface pb-24 sm:pb-28">
+    <div class="mx-auto grid max-w-7xl items-start gap-12 px-6 sm:px-8 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <p class="rotulo text-primary/75">Contacto</p>
+        <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+          Visitanos en {sitio.ciudad}
+        </h2>
+
+        <dl class="mt-10">
+          {
+            datosContacto.map((dato) => (
+              <div class="flex items-center gap-4 border-b border-primary/10 py-4 first:border-t">
+                <span class="text-primary/70">
+                  {dato.icono === 'ubicacion' && (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 21s6.5-5.4 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.6 12 21 12 21Z" />
+                      <circle cx="12" cy="10.5" r="2.3" />
+                    </svg>
+                  )}
+                  {dato.icono === 'reloj' && (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7.5V12l3 1.8" />
+                    </svg>
+                  )}
+                  {dato.icono === 'chat' && (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.2-.6L3 21l1.8-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+                    </svg>
+                  )}
+                </span>
+                <dt class="rotulo w-28 shrink-0 text-primary/75">{dato.etiqueta}</dt>
+                <dd class="min-w-0 text-body text-primary">
+                  {dato.valor ? dato.valor : <Marcador texto={dato.marcador} />}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <TarjetaUbicacion />
+    </div>
+  </section>
+</Base>
