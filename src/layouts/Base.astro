@@ -27,6 +27,11 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="es_AR" />
+
+    {/* Emblema blanco sobre el azul de la marca: se lee igual en pestañas claras y oscuras. */}
+    <link rel="icon" type="image/png" sizes="32x32" href="/marca/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/marca/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/marca/favicon-180.png" />
     <!--
       Antes de pintar: marca que hay JavaScript (habilita las animaciones de
       aparición) y si es la primera página de la visita (el botón de WhatsApp
