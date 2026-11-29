@@ -79,24 +79,6 @@ const SOMBRA_ESQUINA =
 const LUZ =
   'radial-gradient(120% 85% at 82% 118%, rgba(216,184,190,0.5), transparent 62%), radial-gradient(105% 75% at 22% 112%, rgba(91,118,168,0.45), transparent 62%)';
 
-/**
- * Barra que se llena durante el slide, solo en escritorio. Es decorativa: el
- * avance lo lleva el temporizador de abajo, porque en celular ya no hay
- * indicadores que puedan dispararlo. Los dos se congelan juntos con la pausa
- * —el temporizador por estado y la barra por CSS (`[data-pausado]`)—, así que
- * no se desincronizan.
- */
-function BarraProgreso({ clave, duracion }: { clave: number; duracion: number }) {
-  return (
-    <span
-      key={clave}
-      aria-hidden="true"
-      className="progreso-llenar absolute inset-0 rounded-full bg-white"
-      style={{ '--duracion': `${duracion}ms` } as CSSProperties}
-    />
-  );
-}
-
 export default function HeroCarrusel({ slides, intervalo = 6000 }: Props) {
   const [activo, setActivo] = useState(0);
   const [pausado, setPausado] = useState(false);
@@ -332,84 +314,46 @@ export default function HeroCarrusel({ slides, intervalo = 6000 }: Props) {
           )}
         </div>
 
-        {/* En celular los botones ocupan el lugar donde estaban los indicadores. */}
-        {renderAcciones(
-          'grid grid-cols-2 gap-3 lg:hidden',
-          'w-full whitespace-nowrap px-3 text-sm',
-          true,
-        )}
+        {/*
+          En celular, botones y puntos van juntos al pie del bloque: el texto
+          queda arriba y el vehículo libre en el medio. `lg:contents` deshace
+          esta agrupación en escritorio, donde cada parte tiene su lugar.
+        */}
+        <div className="flex flex-col gap-4 lg:contents">
+          {renderAcciones(
+            'grid grid-cols-2 gap-3 lg:hidden',
+            'w-full whitespace-nowrap px-3 text-sm',
+            true,
+          )}
 
-        {total > 1 && (
-          <div className="vidrio hidden items-center gap-4 border border-white/10 !bg-white/10 px-5 py-3 lg:flex">
-            {/* Indicadores: segmentos con nombre en escritorio */}
-            <ul className="hidden flex-1 gap-6 lg:flex">
+        {/*
+          En celular, puntos para cambiar de placa. En escritorio esto lo
+          resuelven los segmentos con nombre y las flechas de abajo, que en
+          pantallas chicas no entran.
+        */}
+          {total > 1 && (
+            <ul className="flex items-center justify-center gap-2.5 lg:justify-start">
               {slides.map((item, indice) => (
-                <li key={item.id} className="min-w-0 flex-1">
+                <li key={item.id}>
                   <button
                     type="button"
                     onClick={() => ir(indice)}
                     aria-current={indice === activo ? 'true' : undefined}
-                    className="group block w-full text-left"
+                    aria-label={`Ver ${item.indicador}`}
+                    className="flex h-7 w-7 items-center justify-center"
                   >
-                    <span className="relative block h-0.5 w-full overflow-hidden rounded-full bg-white/25 transition-colors group-hover:bg-white/50">
-                      {indice === activo && (
-                        <BarraProgreso clave={vuelta} duracion={intervalo} />
-                      )}
-                    </span>
                     <span
-                      className={`mt-2.5 block truncate font-mono text-[0.6875rem] transition-colors ${
-                        indice === activo ? 'text-white' : 'text-white/70 group-hover:text-white'
+                      className={`block h-1.5 rounded-full transition-all duration-300 ${
+                        indice === activo ? 'w-7 bg-accent' : 'w-1.5 bg-white/45'
                       }`}
-                    >
-                      {String(indice + 1).padStart(2, '0')} {item.indicador}
-                    </span>
+                    />
                   </button>
                 </li>
               ))}
             </ul>
+          )}
+        </div>
 
-            <div className="flex shrink-0 gap-2">
-              <button
-                type="button"
-                onClick={anterior}
-                aria-label="Slide anterior"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M13 8H3m4-4-4 4 4 4" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={siguiente}
-                aria-label="Slide siguiente"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
