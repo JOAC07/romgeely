@@ -57,26 +57,29 @@ const slides: Slide[] = [
 const razones = [
   {
     titulo: 'Tecnología',
-    texto: null,
-    marcador: 'COMPLETAR · equipamiento de tecnología según ficha técnica',
+    texto:
+      'Atrás de cada Geely está el grupo dueño de Volvo, Polestar y Lotus. Esa ingeniería baja a toda la gama: cockpit FLYME AUTO, pantallas de hasta 15,4 pulgadas, control por voz y actualizaciones a distancia.',
     icono: 'tecnologia',
   },
   {
     titulo: 'Seguridad',
-    texto: null,
-    marcador: 'COMPLETAR · equipamiento de seguridad según ficha técnica',
+    /*
+     * Lo general sale de las tres fichas técnicas; las cinco estrellas son de
+     * Euro NCAP y se nombran como ejemplo, aclarando que son de la EX5, para
+     * no dar a entender que valen para los tres modelos.
+     */
+    texto:
+      'Toda la gama trae control de estabilidad y tracción, asistencia en pendientes y monitoreo de neumáticos. Según la versión se suman cámara 360°, sensores de estacionamiento, crucero adaptativo, mantenimiento de carril y frenado automático de emergencia. Y la marca se mide en pruebas independientes: la EX5 tiene cinco estrellas en Euro NCAP.',
     icono: 'seguridad',
   },
   {
     titulo: 'Garantía',
     texto: '3 años o 100.000 km.',
-    marcador: null,
     icono: 'garantia',
   },
   {
     titulo: 'Electrificación',
     texto: 'EX5 100% eléctrico y Riddara híbrida enchufable.',
-    marcador: null,
     icono: 'electrificacion',
   },
 ] as const;
@@ -205,13 +208,7 @@ const descripcion =
                 )}
               </span>
               <h3 class="mt-4 text-title font-bold tracking-tight">{razon.titulo}</h3>
-              {razon.texto ? (
-                <p class="mt-2 text-body text-white/70">{razon.texto}</p>
-              ) : (
-                <p class="mt-2">
-                  <Marcador texto={razon.marcador!} class="!text-white/70" />
-                </p>
-              )}
+              <p class="mt-2 text-body text-white/70">{razon.texto}</p>
             </li>
           ))
         }

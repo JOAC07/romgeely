@@ -118,13 +118,11 @@ export default function Navegacion({ modelos, rutaActual }: Props) {
           )}
         </div>
 
-        <a
-          href="/contacto"
-          aria-current={esActual('/contacto') ? 'page' : undefined}
-          className="rounded-full px-4 py-2 text-body text-white/75 transition-colors hover:bg-white/10 hover:text-white aria-[current=page]:text-white"
-        >
-          Contacto
-        </a>
+        {/*
+          En escritorio no va "Contacto": lleva al mismo lugar que el botón
+          "Consultar" del encabezado. En el menú de celular sí queda, porque
+          ahí ese botón no se muestra.
+        */}
       </nav>
 
       {/* Móvil */}
