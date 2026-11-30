@@ -1,9 +1,13 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
+import { enlaceWhatsApp } from '../data/sitio';
 
 interface Props {
   /** Opciones del selector de modelo. */
   modelos: string[];
-  /** Mientras no estén confirmados los destinatarios, el envío queda desactivado. */
+  /**
+   * El envío llega a /api/consulta, que lo manda por mail. Si alguna vez hay
+   * que cortarlo sin tocar el resto, se pasa en false y el botón se apaga.
+   */
   envioHabilitado: boolean;
   /** En la ficha de un modelo el campo viene precargado y no se elige. */
   modeloFijo?: string;
@@ -45,6 +49,7 @@ export default function FormularioConsulta({
 }: Props) {
   const [errores, setErrores] = useState<Errores>({});
   const [modeloElegido, setModeloElegido] = useState(modeloFijo ?? modelos[0] ?? '');
+  const [estado, setEstado] = useState<'listo' | 'enviando' | 'enviado' | 'error'>('listo');
 
   useEffect(() => {
     if (!slugs) return;
@@ -70,10 +75,41 @@ export default function FormularioConsulta({
     return encontrados;
   }
 
-  function alEnviar(evento: SubmitEvent<HTMLFormElement>) {
+  async function alEnviar(evento: SubmitEvent<HTMLFormElement>) {
     evento.preventDefault();
-    setErrores(validar(new FormData(evento.currentTarget)));
+    const formulario = evento.currentTarget;
+    const datos = new FormData(formulario);
+
+    const encontrados = validar(datos);
+    setErrores(encontrados);
+    if (Object.keys(encontrados).length > 0) return;
+
+    setEstado('enviando');
+    try {
+      const respuesta = await fetch('/api/consulta', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          nombre: datos.get('nombre'),
+          telefono: datos.get('telefono'),
+          email: datos.get('email') ?? '',
+          modelo: modeloFijo ?? modeloElegido,
+          motivo: datos.get('motivo') ?? '',
+          mensaje: datos.get('mensaje') ?? '',
+          apellido2: datos.get('apellido2') ?? '',
+          origen: window.location.pathname,
+        }),
+      });
+      if (!respuesta.ok) throw new Error(String(respuesta.status));
+      formulario.reset();
+      setEstado('enviado');
+    } catch {
+      setEstado('error');
+    }
   }
+
+  /* Si el mail falla, al menos queda una salida que no se pierde. */
+  const hrefWhatsApp = enlaceWhatsApp('Hola, quiero hacer una consulta.');
 
   const claseCampo =
     'mt-2 w-full rounded-xl border border-primary/15 bg-white px-4 py-3 text-body text-primary transition-colors placeholder:text-primary/50 focus:border-accent-ink';
@@ -85,7 +121,7 @@ export default function FormularioConsulta({
     La aparición la maneja el contenedor de la página, que está fuera de la isla.
   */
   return (
-    <form noValidate onSubmit={alEnviar} className="vidrio p-6 shadow-xl shadow-primary/5 sm:p-8">
+    <form noValidate onSubmit={alEnviar} className="vidrio relative p-6 shadow-xl shadow-primary/5 sm:p-8">
       <div>
         <label htmlFor="fc-nombre" className="text-body font-medium text-primary">
           Nombre
@@ -229,12 +265,26 @@ export default function FormularioConsulta({
         </div>
       </div>
 
+      {/*
+        Campo trampa para robots: está en el árbol y lo completan los que
+        rellenan todo, pero no se ve ni lo alcanza el tabulador ni el lector
+        de pantalla. Si viene con algo, el servidor descarta el envío.
+      */}
+      <input
+        type="text"
+        name="apellido2"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute left-[-9999px] h-0 w-0 opacity-0"
+      />
+
       <button
         type="submit"
-        disabled={!envioHabilitado}
+        disabled={!envioHabilitado || estado === 'enviando' || estado === 'enviado'}
         className="mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-body font-medium text-white transition-colors hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-accent"
       >
-        {textoBoton}
+        {estado === 'enviando' ? 'Enviando…' : estado === 'enviado' ? 'Consulta enviada' : textoBoton}
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
@@ -249,11 +299,34 @@ export default function FormularioConsulta({
         </svg>
       </button>
 
-      {!envioHabilitado && (
-        <p className="mt-3 text-center font-mono text-[0.6875rem] text-primary/75">
-          [PENDIENTE · destino de las consultas sin confirmar]
-        </p>
-      )}
+      <p aria-live="polite" className="mt-3 text-center text-body">
+        {estado === 'enviado' && (
+          <span className="text-primary/80">
+            Recibimos tu consulta. Te contestamos a la brevedad.
+          </span>
+        )}
+        {estado === 'error' && (
+          <span className="text-[#9B2C2C]">
+            No pudimos enviarla.{' '}
+            {hrefWhatsApp ? (
+              <>
+                Escribinos por{' '}
+                <a
+                  href={hrefWhatsApp}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4"
+                >
+                  WhatsApp
+                </a>{' '}
+                y te respondemos igual.
+              </>
+            ) : (
+              'Probá de nuevo en un rato.'
+            )}
+          </span>
+        )}
+      </p>
     </form>
   );
 }

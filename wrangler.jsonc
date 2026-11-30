@@ -1,12 +1,26 @@
 {
-  // Sitio estático: Astro genera todo el HTML en el build, así que no hay
-  // código de Worker. Por eso no hay campo "main": Cloudflare sirve los
-  // archivos de ./dist directamente.
+  // Astro genera todo el HTML en el build. El Worker solo existe para recibir
+  // el formulario: /api/* lo atiende él y el resto sale de ./dist.
   "name": "romgeely",
-  "compatibility_date": "2026-11-26",
+  "compatibility_date": "2026-11-30",
+  "main": "./src/worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Sirve src/pages/404.astro cuando la URL no existe.
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Mientras se prueba, va al mail de quien tiene la cuenta de Resend:
+    // sin dominio verificado, Resend solo entrega a esa casilla.
+    // Al pasar a producción: "Romgeely@gmail.com".
+    "CONSULTAS_DESTINO": "campos12joaquin@gmail.com",
+    // Con dominio propio verificado en Resend, cambiar por algo como
+    // "Geely ROM <web@geelyrom.com.ar>".
+    "CONSULTAS_REMITENTE": "Geely ROM <onboarding@resend.dev>"
+  },
+  "observability": {
+    "enabled": true
   }
 }
