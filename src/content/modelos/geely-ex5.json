@@ -23,7 +23,7 @@
     "ancho": "/hero/ex5-oficial-ancho.webp",
     "movil": "/hero/ex5-oficial-movil.webp",
     "alt": "Geely EX5 plateado, de frente y tres cuartos, en una calle comercial",
-    "posicion": "62% center"
+    "posicion": "center"
   },
   "cifraExtra": {
     "valor": "60,22 kWh",

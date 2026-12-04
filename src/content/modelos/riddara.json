@@ -23,7 +23,7 @@
     "ancho": "/hero/riddara-ancho.webp",
     "movil": "/hero/riddara-movil.webp",
     "alt": "Riddara gris, de frente y tres cuartos",
-    "posicion": "70% center"
+    "posicion": "center"
   },
   "cifraExtra": {
     "valor": "2500 kg",

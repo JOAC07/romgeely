@@ -23,7 +23,7 @@
     "ancho": "/hero/icon-ancho.webp",
     "movil": "/hero/icon-movil.webp",
     "alt": "Geely ICON en color claro, de frente y tres cuartos",
-    "posicion": "70% center"
+    "posicion": "center"
   },
   "cifraExtra": {
     "valor": "290 N·m",
