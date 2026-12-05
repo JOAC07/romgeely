@@ -301,7 +301,9 @@ export default function FormularioConsulta({
 
       <p aria-live="polite" className="mt-3 text-center text-body">
         {estado === 'enviado' && (
-          <span className="text-primary/80">
+          <span className="inline-flex items-center justify-center gap-2 text-primary/80">
+            {/* Decorativa: el mensaje ya está en el texto de al lado. */}
+            <img src="/marca/toro/pulgar.webp" alt="" width="1319" height="900" className="h-10 w-auto" />
             Recibimos tu consulta. Te contestamos a la brevedad.
           </span>
         )}

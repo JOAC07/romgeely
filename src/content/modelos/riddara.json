@@ -275,6 +275,10 @@
     },
     "hero": [
       {
+        "src": "/hero/riddara-ancho.webp",
+        "alt": "Riddara blanca, de frente y tres cuartos, bajo un arco de hormigón"
+      },
+      {
         "src": "/modelos/riddara/hero-frente.webp",
         "alt": "Riddara gris, de frente, en un camino de tierra"
       },

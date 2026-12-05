@@ -65,8 +65,16 @@ const fotosGaleria: Foto[] = datos.fotos?.galeria
 const CON_DISENO_NUEVO = ['geely-icon', 'geely-ex5'];
 const nuevo = CON_DISENO_NUEVO.includes(modelo.id);
 
+/*
+  El hero a sangre, con la placa del modelo de fondo, va aparte del resto del
+  diseño: la Riddara lo usa aunque todavía no tenga las fotos que pide el
+  diseño nuevo en las demás secciones.
+*/
+const CON_HERO_PLENO = [...CON_DISENO_NUEVO, 'riddara'];
+const heroPleno = CON_HERO_PLENO.includes(modelo.id);
+
 /* Foto vertical del hero en celular; sin ella, el carrusel se muestra también ahí. */
-const heroMovil = nuevo ? datos.fotoHero?.movil : undefined;
+const heroMovil = heroPleno ? datos.fotoHero?.movil : undefined;
 
 const secciones = [
   { id: 'highlights', nombre: 'Lo mejor' },
@@ -97,7 +105,7 @@ const descripcion = `${datos.nombre}: ${datos.destacados
       controles, sobre la foto. El velo oscuro es lo que hace que el texto se
       lea sea cual sea la foto.
     */
-    nuevo ? (
+    heroPleno ? (
       <section class="relative isolate flex min-h-[38rem] flex-col overflow-hidden bg-primary lg:min-h-[44rem]">
         {/*
           En celular el bloque es más alto que ancho y las fotos del carrusel
