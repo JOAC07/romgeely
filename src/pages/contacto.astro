@@ -62,7 +62,22 @@ import TarjetaUbicacion from '../components/TarjetaUbicacion.astro';
 
       <div class="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-20">
         <div>
-          <h2 class="text-title font-bold tracking-tight">Dónde encontrarnos</h2>
+          {/*
+            La mascota con la llave, al lado del título: es la bienvenida al
+            local. Decorativa, el texto de al lado ya dice lo mismo.
+          */}
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-title font-bold tracking-tight">Dónde encontrarnos</h2>
+            <img
+              src="/marca/toro/llave.webp"
+              alt=""
+              width="1168"
+              height="900"
+              loading="lazy"
+              decoding="async"
+              class="h-20 w-auto shrink-0 sm:h-24"
+            />
+          </div>
 
           <dl class="mt-6">
             {
