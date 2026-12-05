@@ -91,7 +91,19 @@ const modelos = defineCollection({
      * Colores de carrocería. `hex` solo cuando se conoce el color exacto;
      * sin él se muestra el nombre, para no inventar una muestra.
      */
-    colores: z.array(z.object({ nombre: z.string(), hex: z.string().optional() })).optional(),
+    colores: z
+      .array(
+        z.object({
+          nombre: z.string(),
+          hex: z.string().optional(),
+          /**
+           * Foto del modelo en ese color. Si todos los colores la tienen, la
+           * ficha suma la sección "Colores disponibles".
+           */
+          foto: foto.optional(),
+        }),
+      )
+      .optional(),
     /** Cuántas fotos tiene la galería, una vez entregadas. */
     fotosGaleria: z.number().int().min(0).optional(),
     /**

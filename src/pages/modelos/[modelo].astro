@@ -7,6 +7,7 @@ import FormularioConsulta from '../../components/FormularioConsulta.tsx';
 import GaleriaFotos, { type Foto } from '../../components/GaleriaFotos.tsx';
 import Visor360 from '../../components/Visor360.tsx';
 import Marcador from '../../components/Marcador.astro';
+import CarruselColores from '../../components/CarruselColores.astro';
 import { sitio } from '../../data/sitio';
 
 export async function getStaticPaths() {
@@ -76,8 +77,15 @@ const heroPleno = CON_HERO_PLENO.includes(modelo.id);
 /* Foto vertical del hero en celular; sin ella, el carrusel se muestra también ahí. */
 const heroMovil = heroPleno ? datos.fotoHero?.movil : undefined;
 
+/* Sección "Colores disponibles": solo si cada color tiene su foto. */
+const coloresConFoto =
+  datos.colores && datos.colores.length > 0 && datos.colores.every((color) => color.foto)
+    ? datos.colores.map((color) => ({ nombre: color.nombre, foto: color.foto! }))
+    : null;
+
 const secciones = [
   { id: 'highlights', nombre: 'Lo mejor' },
+  ...(coloresConFoto ? [{ id: 'colores', nombre: 'Colores' }] : []),
   { id: 'exterior', nombre: 'Exterior' },
   { id: 'interior', nombre: 'Interior' },
   { id: 'tecnologia', nombre: 'Tecnología' },
@@ -335,6 +343,10 @@ const descripcion = `${datos.nombre}: ${datos.destacados
       }
     </div>
   </section>
+
+  {coloresConFoto && (
+    <CarruselColores modelo={datos.nombre} colores={coloresConFoto} centrado={nuevo} />
+  )}
 
   <!-- 3. Exterior -->
   <section id="exterior" class="scroll-mt-36 bg-surface pb-20 sm:pb-24">
@@ -732,6 +744,16 @@ const descripcion = `${datos.nombre}: ${datos.destacados
   <!-- 11. Cierre -->
   <section class="bg-primary py-20 text-white sm:py-24">
     <div class="mx-auto max-w-7xl px-6 text-center sm:px-8">
+      {/* Decorativo: el llamado ya está en el título y en el botón. */}
+      <img
+        src="/marca/toro/pulgar.webp"
+        alt=""
+        width="1319"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        class="mx-auto mb-6 h-28 w-auto sm:h-32"
+      />
       <h2 class="text-headline-sm font-bold tracking-tight lg:text-headline">
         ¿Listo para probarlo?
       </h2>

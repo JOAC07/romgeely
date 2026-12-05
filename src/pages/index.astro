@@ -319,6 +319,21 @@ const descripcion =
             )
           }
         </p>
+
+        {/*
+          El toro apunta al formulario, que en escritorio está a la derecha.
+          En celular el formulario queda debajo y el gesto no apuntaría a
+          ningún lado, así que ahí no se muestra. Decorativo: alt vacío.
+        */}
+        <img
+          src="/marca/toro/senala.webp"
+          alt=""
+          width="1199"
+          height="900"
+          loading="lazy"
+          decoding="async"
+          class="mt-10 hidden h-36 w-auto lg:block"
+        />
       </div>
 
       <FormularioConsulta

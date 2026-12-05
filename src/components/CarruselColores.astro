@@ -1,0 +1,69 @@
+---
+/**
+ * "Colores disponibles": una foto por color de carrocería.
+ * En tablet y escritorio, las fotos van en fila. En celular, en un carrusel
+ * que se desliza de costado (scroll-snap nativo, sin JavaScript), con la
+ * siguiente foto asomando para que se entienda que hay más.
+ */
+interface Props {
+  modelo: string;
+  colores: { nombre: string; foto: { src: string; alt: string } }[];
+  centrado?: boolean;
+}
+
+const { modelo, colores, centrado = false } = Astro.props;
+---
+
+<section id="colores" class="scroll-mt-36 bg-surface pb-20 sm:pb-24">
+  <div class="mx-auto max-w-7xl px-6 sm:px-8">
+    <div class={centrado ? 'mx-auto max-w-3xl text-center' : ''}>
+      <p class="rotulo text-primary/75">Conocé la {modelo}</p>
+      <h2 class="mt-3 text-headline-sm font-bold tracking-tight lg:text-headline">
+        Colores disponibles
+      </h2>
+    </div>
+
+    <ul
+      aria-label={`Colores disponibles de la ${modelo}`}
+      class="carrusel-colores -mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0"
+    >
+      {
+        colores.map((color) => (
+          <li class="w-[84%] shrink-0 snap-start sm:w-[60%] md:w-auto">
+            <figure class="h-full rounded-glass bg-white p-5 shadow-sm shadow-primary/5">
+              <div class="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                <img
+                  src={color.foto.src}
+                  alt={color.foto.alt}
+                  width="1200"
+                  height="750"
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 h-full w-full object-contain"
+                />
+              </div>
+              <figcaption class="mt-4 text-body-lg font-medium text-primary">
+                {modelo} {color.nombre.toLowerCase()}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-3 text-center font-mono text-[0.6875rem] text-primary/70 md:hidden" aria-hidden="true">
+      Deslizá para ver los {colores.length} colores →
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Sin barra de scroll visible: el gesto y la foto que asoma ya lo indican. */
+  .carrusel-colores {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .carrusel-colores::-webkit-scrollbar {
+    display: none;
+  }
+</style>

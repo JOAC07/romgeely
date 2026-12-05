@@ -259,13 +259,25 @@
   "fichaPdf": "/fichas/riddara.pdf",
   "colores": [
     {
-      "nombre": "Negro"
+      "nombre": "Negro",
+      "foto": {
+        "src": "/modelos/riddara/color-negro.webp",
+        "alt": "Riddara negra, de frente y tres cuartos"
+      }
     },
     {
-      "nombre": "Blanco"
+      "nombre": "Gris",
+      "foto": {
+        "src": "/modelos/riddara/color-gris.webp",
+        "alt": "Riddara gris, de frente y tres cuartos"
+      }
     },
     {
-      "nombre": "Gris"
+      "nombre": "Blanco",
+      "foto": {
+        "src": "/modelos/riddara/color-blanco.webp",
+        "alt": "Riddara blanca, de frente y tres cuartos"
+      }
     }
   ],
   "fotos": {
@@ -279,8 +291,24 @@
         "alt": "Riddara blanca, de frente y tres cuartos, bajo un arco de hormigón"
       },
       {
+        "src": "/modelos/riddara/hero-estudio.webp",
+        "alt": "Riddara blanca, de frente y tres cuartos, en estudio"
+      },
+      {
+        "src": "/modelos/riddara/hero-costa-frente.webp",
+        "alt": "Riddara gris, de frente y tres cuartos, frente al mar"
+      },
+      {
+        "src": "/modelos/riddara/hero-costa-lateral.webp",
+        "alt": "Riddara gris, vista de frente y de costado, en la costa"
+      },
+      {
         "src": "/modelos/riddara/hero-frente.webp",
         "alt": "Riddara gris, de frente, en un camino de tierra"
+      },
+      {
+        "src": "/modelos/riddara/hero-costa-trasera.webp",
+        "alt": "Riddara gris, de atrás y tres cuartos, frente al mar"
       },
       {
         "src": "/modelos/riddara/hero-caja.webp",
@@ -293,17 +321,27 @@
     ],
     "exterior": [
       {
-        "src": "/modelos/riddara/exterior-1.webp",
-        "alt": "Frente de la Riddara en un camino de tierra"
+        "src": "/modelos/riddara/exterior-costa-1.webp",
+        "alt": "Frente de la Riddara con faros LED y parrilla, frente al mar"
       },
       {
-        "src": "/modelos/riddara/exterior-2.webp",
-        "alt": "Riddara blanca con la caja de carga abierta"
+        "src": "/modelos/riddara/exterior-costa-2.webp",
+        "alt": "Trasera de la Riddara con la insignia y la llanta de aleación"
       }
     ],
     "interior": {
       "src": "/modelos/riddara/interior.webp",
       "alt": "Tablero y asientos delanteros de la Riddara"
-    }
+    },
+    "tecnologia": [
+      {
+        "src": "/modelos/riddara/tec-multimedia.webp",
+        "alt": "Pantalla multimedia de la Riddara con Apple CarPlay"
+      },
+      {
+        "src": "/modelos/riddara/tec-conectividad.webp",
+        "alt": "Tablero de la Riddara con volante multifunción y pantalla central"
+      }
+    ]
   }
 }
