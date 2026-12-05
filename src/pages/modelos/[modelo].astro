@@ -603,11 +603,12 @@ const descripcion = `${datos.nombre}: ${datos.destacados
           {nuevo ? `El ${datos.nombre} en nuestra agencia` : 'Fotos del vehículo en el local'}
         </h2>
       </div>
-      <div class="mt-10 lg:max-w-3xl">
+      <div class="mx-auto mt-10 max-w-4xl lg:max-w-5xl">
         <GaleriaFotos
           client:visible
           fotos={fotosGaleria}
           etiqueta={`Galería del ${datos.nombre}`}
+          relacion={datos.fotos?.galeriaRelacion ?? '16/10'}
         />
       </div>
     </div>

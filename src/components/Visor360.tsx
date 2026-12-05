@@ -113,6 +113,12 @@ export default function Visor360({ modelo, base, colores, cuadros = 24 }: Props)
   }, [girando, tocado, listo, falloCarga, avanzar]);
 
   function alBajarPuntero(evento: PointerEvent<HTMLDivElement>) {
+    /*
+      Las flechas y el selector de color están adentro del marco. Si acá se
+      captura el puntero, el navegador le manda el `pointerup` al marco y el
+      botón nunca llega a recibir el click: dejan de funcionar.
+    */
+    if ((evento.target as HTMLElement).closest('button')) return;
     setTocado(true);
     arrastre.current = { x: evento.clientX, cuadro };
     evento.currentTarget.setPointerCapture(evento.pointerId);
@@ -195,8 +201,10 @@ export default function Visor360({ modelo, base, colores, cuadros = 24 }: Props)
           </p>
         )}
 
-        {/* Flechas: solo en escritorio, donde no hay gesto de arrastre táctil. */}
-        <div className="pointer-events-none absolute inset-0 hidden items-center justify-between px-4 lg:flex">
+        {/* Flechas en todos los tamaños: en celular el arrastre compite con el
+            scroll de la página y si el dedo baja un poco el gesto se lo queda
+            el navegador, así que tiene que haber otra forma de girarlo. */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-3 sm:px-4">
           <button
             type="button"
             onClick={() => {

@@ -19,6 +19,12 @@ interface Props {
    * a pantalla completa de la ficha.
    */
   alto?: 'hero' | 'galeria' | 'completo';
+  /**
+   * Forma del marco cuando `alto` es `galeria`. `16/10` para fotos apaisadas;
+   * `4/3` cuando las fotos vienen de cámara de teléfono, en vertical, y con
+   * un marco más ancho el vehículo quedaría cortado.
+   */
+  relacion?: '16/10' | '4/3';
   /** Sobre fondo oscuro se invierten los colores de los controles. */
   tono?: 'claro' | 'oscuro';
   /**
@@ -32,6 +38,7 @@ export default function GaleriaFotos({
   fotos,
   etiqueta,
   alto = 'galeria',
+  relacion = '16/10',
   tono = 'claro',
   nombreTransicion,
 }: Props) {
@@ -102,7 +109,11 @@ export default function GaleriaFotos({
           completo
             ? 'relative flex h-full w-full items-center justify-center overflow-hidden text-center'
             : `relative flex items-center justify-center overflow-hidden rounded-glass border p-6 text-center ${claseMarco} ${
-                alto === 'hero' ? 'aspect-video' : 'aspect-[16/10]'
+                alto === 'hero'
+                  ? 'aspect-video'
+                  : relacion === '4/3'
+                    ? 'aspect-[4/3]'
+                    : 'aspect-[16/10]'
               }`
         }
       >

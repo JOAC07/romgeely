@@ -113,6 +113,12 @@ const modelos = defineCollection({
         tecnologia: z.array(foto).optional(),
         /** Fotos del vehículo en el local, 16:10. */
         galeria: z.array(foto).min(1).optional(),
+        /**
+         * Forma del marco de la galería. Por defecto 16:10. `4/3` cuando las
+         * fotos se sacaron con el teléfono en vertical: con un marco más
+         * ancho el vehículo queda cortado.
+         */
+        galeriaRelacion: z.enum(['16/10', '4/3']).optional(),
       })
       .optional(),
     /**
