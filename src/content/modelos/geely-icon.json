@@ -411,6 +411,40 @@
         "src": "/modelos/geely-icon/tec-conectividad.webp",
         "alt": "Consola central del Geely ICON con luz ambiental"
       }
+    ],
+    "galeria": [
+      {
+        "src": "/modelos/geely-icon/local-1.webp",
+        "alt": "Geely ICON blanco en la playa de exhibición, frente al local de Geely ROM"
+      },
+      {
+        "src": "/modelos/geely-icon/local-2.webp",
+        "alt": "Geely ICON blanco de perfil, frente al ventanal del local"
+      },
+      {
+        "src": "/modelos/geely-icon/local-3.webp",
+        "alt": "Geely ICON blanco de frente, en el salón de ventas"
+      },
+      {
+        "src": "/modelos/geely-icon/local-4.webp",
+        "alt": "Geely ICON color rosa de frente, en el salón de ventas"
+      },
+      {
+        "src": "/modelos/geely-icon/local-5.webp",
+        "alt": "Geely ICON color rosa de perfil, en el salón de ventas"
+      },
+      {
+        "src": "/modelos/geely-icon/local-6.webp",
+        "alt": "Geely ICON color rosa de atrás, en el salón de ventas"
+      },
+      {
+        "src": "/modelos/geely-icon/local-7.webp",
+        "alt": "Interior del Geely ICON: volante, tablero y tapizado claro"
+      },
+      {
+        "src": "/modelos/geely-icon/local-8.webp",
+        "alt": "Techo panorámico del Geely ICON visto desde los asientos traseros"
+      }
     ]
   }
 }

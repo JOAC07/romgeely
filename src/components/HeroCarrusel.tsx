@@ -329,10 +329,12 @@ export default function HeroCarrusel({ slides, intervalo = 6000 }: Props) {
         {/*
           En celular, puntos para cambiar de placa. En escritorio esto lo
           resuelven los segmentos con nombre y las flechas de abajo, que en
-          pantallas chicas no entran.
+          pantallas chicas no entran. Van a la izquierda porque el logo ROM
+          del banner ocupa la esquina derecha de abajo y los puntos centrados
+          lo pisaban.
         */}
           {total > 1 && (
-            <ul className="flex items-center justify-center gap-2.5 lg:justify-start">
+            <ul className="flex items-center justify-start gap-2.5">
               {slides.map((item, indice) => (
                 <li key={item.id}>
                   <button
