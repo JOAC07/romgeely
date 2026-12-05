@@ -395,3 +395,14 @@ svg:has(> path[d^='M3 8h10']) {
 .capa-foto {
   transition: opacity 900ms ease-in-out;
 }
+
+/*
+  Carrusel por arrastre: la barra de desplazamiento se oculta porque el
+  recorte de la tarjeta siguiente ya avisa que la fila sigue.
+*/
+.sin-barra {
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none;
+}

@@ -457,12 +457,12 @@ const descripcion = `${datos.nombre}: ${datos.destacados
           grilla de cuatro tarjetas.
         */
         nuevo && datos.tecnologia ? (
-          <ul class="mt-14 space-y-14 lg:space-y-20">
+          <ul class="sin-barra -mx-6 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:block lg:space-y-20 lg:overflow-visible lg:px-0 lg:pb-0">
             {datos.tecnologia.map((item, indice) => {
               const foto = datos.fotos?.tecnologia?.[indice];
               const invertida = indice % 2 === 1;
               return (
-                <li class="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                <li class="grid w-[82%] shrink-0 snap-start items-center gap-8 lg:w-auto lg:grid-cols-2 lg:gap-16">
                   <div class={invertida ? 'lg:order-last' : ''}>
                     {foto ? (
                       <div class="relative aspect-[4/3] overflow-hidden rounded-glass">
@@ -489,9 +489,9 @@ const descripcion = `${datos.nombre}: ${datos.destacados
             })}
           </ul>
         ) : datos.tecnologia ? (
-          <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul class="sin-barra -mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
             {datos.tecnologia.map((item, indice) => (
-              <li class="rounded-glass bg-white p-6 shadow-sm shadow-primary/5">
+              <li class="w-[82%] shrink-0 snap-start rounded-glass bg-white p-6 shadow-sm shadow-primary/5 sm:w-auto">
                 {datos.fotos?.tecnologia?.[indice] ? (
                   <div class="relative aspect-[4/3] overflow-hidden rounded-2xl">
                     <img src={datos.fotos.tecnologia[indice].src} alt={datos.fotos.tecnologia[indice].alt} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />

@@ -165,8 +165,20 @@ const descripcion =
         </a>
       </div>
 
-      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {modelos.map((modelo) => <TarjetaModelo modelo={modelo} />)}
+      {/*
+        En celular las tarjetas se arrastran de costado en vez de apilarse:
+        tres tarjetas una abajo de la otra alargan mucho la página. La
+        siguiente asoma a la derecha, que es lo que invita a arrastrar. De
+        tablet para arriba vuelve a ser una grilla.
+      */}
+      <div
+        class="sin-barra -mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3"
+      >
+        {modelos.map((modelo) => (
+          <div class="w-[82%] shrink-0 snap-start md:w-auto">
+            <TarjetaModelo modelo={modelo} />
+          </div>
+        ))}
       </div>
     </div>
   </section>
